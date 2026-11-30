@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
       setUser(data.user)
       return data.user
     } catch (error) {
-      if (error.status = 401) {
+      if (error.status === 401) {
         setUser(null)
         return null
       }
