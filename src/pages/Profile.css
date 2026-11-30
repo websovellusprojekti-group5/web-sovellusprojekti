@@ -307,3 +307,17 @@
     outline: 3px solid #a5b4fc;
     outline-offset: 4px;
 }
+
+.profile-page > section > article > h3 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.profile-page > section a {
+    color: #c7d2fe;
+    text-underline-offset: 4px;
+}
+
+.profile-page > section a:hover {
+    color: #e0e7ff;
+}
