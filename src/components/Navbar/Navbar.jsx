@@ -64,6 +64,16 @@ export default function Navbar() {
               {!loading && (
                 user ? (
                   <>
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/groups/public">
+                        Julkiset ryhmät
+                      </Link>
+                    </li>
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/groups/new">
+                        Luo ryhmä
+                      </Link>
+                    </li>
                     <li className="nav-item user-info">
                       <span className="nav-link">
                         {user.username}

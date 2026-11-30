@@ -6,14 +6,15 @@ import Search from './pages/Search'
 import Navbar from './components/Navbar/Navbar'
 import Register from './pages/Register'
 import Login from './pages/Login'
+import Groups from './pages/Groups'
 import Moviecard from './components/Moviecard/Moviecard'
 import MovieDetails from './pages/MovieDetails'
 import Profile from './pages/Profile'
 import ProfileLists from './pages/ProfileLists'
 import ProfileReviews from './pages/ProfileReviews'
 import CreateGroup from './pages/CreateGroup'
-import Groups from './pages/Groups'
 import GroupDetails from './pages/GroupDetails'
+import PublicGroups from './pages/PublicGroups'
 
 function App() {
 
@@ -51,6 +52,7 @@ function App() {
             element={<Login />}
           />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/groups/public" element={<PublicGroups />} />
           <Route path="/groups" element={<Groups />} />
           <Route path="/groups/new"element={<CreateGroup />} />
           <Route path="/groups/:id" element={<GroupDetails />} />
