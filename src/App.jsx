@@ -14,6 +14,7 @@ import Profile from './pages/Profile'
 import ProfileLists from './pages/ProfileLists'
 import ProfileReviews from './pages/ProfileReviews'
 import CreateGroup from './pages/CreateGroup'
+import ProtectedRoute from './auth/ProtectedRoute'
 
 function App() {
 
@@ -50,10 +51,11 @@ function App() {
             exact
             element={<Login />}
           />
+          <Route element={<ProtectedRoute/>}>
           <Route path="/profile" element={<Profile />} />
           <Route path="/groups/new"
-           element={<CreateGroup />} 
-          />
+           element={<CreateGroup />} />
+           </Route>
           <Route path="/users/:userId/lists" element={<ProfileLists />} />
           <Route path="/users/:userId/reviews" element={<ProfileReviews />} />
         </Routes>
