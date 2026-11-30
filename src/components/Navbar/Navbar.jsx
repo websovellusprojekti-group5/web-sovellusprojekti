@@ -64,8 +64,15 @@ export default function Navbar() {
               {!loading && (
                 user ? (
                   <>
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/groups/new">
+                        Luo ryhmä
+                      </Link>
+                    </li>
                     <li className="nav-item user-info">
-                      <span className="nav-link">{user.username}</span>
+                      <span className="nav-link">
+                        {user.username}
+                      </span>
                     </li>
                     <li className="nav-item profile-link">
                       <button
@@ -76,37 +83,37 @@ export default function Navbar() {
                         aria-label="Käyttäjävalikko"
                         id="profileMenu"
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
+                        {<svg xmlns="http://www.w3.org/2000/svg"
                           width="24"
                           height="24"
                           viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
+                          fill="none" stroke="currentColor"
                           strokeWidth="2"
                           strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-user preview-icon"
-                        >
+                          strokeLineJoin="round"
+                          className="lucide lucide-user preview-icon">
                           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                          <circle cx="12" cy="7" r="4" />
-                        </svg>
+                          <circle cx="12" cy="7" r="4" /></svg>}
                       </button>
                       <div className="menu" aria-labelledby="profileMenu">
-                        <Link className="menu-item" to="/profile">Näytä profiili</Link>
-                        <button className="menu-item" type="button" onClick={handleLogout}>
+                        <Link className="menu-item" to="/profile">
+                          Näytä profiili</Link>
+                        <button
+                          className="menu-item"
+                          type="button"
+                          onClick={handleLogout}
+                        >
                           Kirjaudu ulos
                         </button>
                       </div>
-                    </li>
-                    <li className="nav-item">
-                      <Link className="nav-link" to="/groups/new">Luo ryhmä</Link>
                     </li>
                   </>
                 ) : (
                   <>
                     <li className="nav-item log-in">
-                      <Link className="nav-link" to="/login" draggable={false}>Kirjaudu</Link>
+                      <Link className="nav-link" to="/login" draggable={false}>
+                        Kirjaudu
+                      </Link>
                     </li>
                     <li className="nav-item">
                       <Link className="nav-link" to="/register" draggable={false}>Rekisteröidy</Link>

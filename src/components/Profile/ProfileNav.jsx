@@ -1,23 +1,17 @@
 import { Link } from 'react-router'
+import ProfileGroups from './ProfileGroups'
 
-export default function ProfileNav() {
+export default function ProfileNav({ userId }) {
     return (
         <nav className="profile-nav" aria-label="Profiilin valinnat">
-            <Link className="profile-reviews-link" to="/profile/lists">
+            <Link className="profile-reviews-link" to={`/users/${userId}/lists`}>
                 Listat
             </Link>
 
-            <details className="profile-dropdown">
-                <summary>Ryhmät</summary>
-
-                <div className="profile-dropdown-content">
-                    <p>Et kuulu vielä yhteenkään ryhmään.</p>
-                </div>
-            </details>
-
-            <Link className="profile-reviews-link" to="/profile/reviews">
+            <Link className="profile-reviews-link" to={`/users/${userId}/reviews`}>
                 Arvostelut
             </Link>
+            <ProfileGroups/>
         </nav>
     )
 }
