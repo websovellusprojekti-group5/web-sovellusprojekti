@@ -45,8 +45,7 @@ export default function Navbar() {
                 <Link className="nav-link" to="/" draggable={false}>Etusivu</Link>
               </li>
               <li className="nav-item">
-                <button
-                  className="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false" id="moviesMenu">
+                <button className="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false" id="moviesMenu">
                   Elokuvat ▾
                 </button>
                 <div className="menu" aria-labelledby="moviesMenu">
@@ -116,14 +115,16 @@ export default function Navbar() {
                         Kirjaudu
                       </Link>
                     </li>
-
                     <li className="nav-item">
-                      <Link className="nav-link" to="/register" draggable={false}>
-                        Rekisteröidy
-                      </Link>
+                      <Link className="nav-link" to="/register" draggable={false}>Rekisteröidy</Link>
                     </li>
                   </>
                 )
+              )}
+              {logoutError && (
+                <li className="nav-item" role="alert">
+                  {logoutError}
+                </li>
               )}
             </ul>
           </div>
