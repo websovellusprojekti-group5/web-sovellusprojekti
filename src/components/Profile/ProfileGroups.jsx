@@ -5,7 +5,7 @@ import { api } from '../../api'
 export default function ProfileGroups() {
     const [groups, setGroups] = useState([])
     const [error, setError] = useState('')
-    const [loading, setLoading] = useState([])
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -46,7 +46,11 @@ export default function ProfileGroups() {
                 ) : (
                     <ul>
                         {groups.map(group => (
-                            <li key={group.id}>{group.name}</li>
+                            <li key={group.id}>
+                                <Link to={`/groups/${group.id}`}>
+                                    {group.name}
+                                </Link>
+                            </li>
                         ))}
                     </ul>
                 )}
