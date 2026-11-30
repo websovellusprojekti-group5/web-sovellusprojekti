@@ -1,1 +1,38 @@
-/* css soon*/
+.groups-page {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.group-editor {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+}
+
+.group-editor form,
+.group-editor label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.group-editor form {
+    gap: 16px;
+}
+
+.group-editor textarea {
+    resize: vertical;
+}
+
+.group-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.group-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

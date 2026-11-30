@@ -4,120 +4,66 @@ import { useAuth } from '../auth/AuthProvider'
 import { api } from '../api'
 import './Groups.css'
 
-function GroupEditor({ group, onSaved, onDeleted}) {
-    const [name, setName] = useState(group.name)
-    const [description, setDescription] = useState(group.description)
-    const [busy, setBusy] = useState(false)
+function OwnedGroups() {
+    const [groups, setGroups] = useState([])
+    const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const [notice, setNotice] = useState('')
 
-    async function handleSave(event) {
-        event.preventDefault()
-        if (busy) return
+    useEffect(() => {
+        const controller = new AbortController()
 
-        setError('')
-        setNotice('')
-
-        if (!name.trim() || name.trim().length > 50) {
-            setError('Ryhmän nimen tulee olla 1–50 merkkiä.')
-            return
-        }
-
-        setBusy(true)
-
-        try {
-            const data = await api(`/groups/${group.id}`, {
-                method: 'PATCH',
-                body: JSON.stringify({
-                    name: name.trim(),
-                    description: description.trim()
+        async function loadGroups() {
+            try {
+                const data = await api('/groups/mine', {
+                    signal: controller.signal
                 })
-            })
 
-            setName(data.group.name)
-            setDescription(data.group.description ?? '')
-            onSaved(data.group)
-            setNotice('Muutokset tallennettu.')
-        } catch(error) {
-            setError(error.message)
-        } finally {
-            setBusy(false)
+                if (!controller.signal.aborted) {
+                    setGroups(data.groups)
+                }
+            } catch (error) {
+                if (!controller.signal.aborted)
+                    setError(error.message)
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false)
+                }
+            }
+
+
         }
-    }
 
-    async function handleDelete() {
-        if (busy) return
-
-        const confirmed = window.confirm(
-            `Poistetaanko ryhmä "${group.name}"?` +
-            'Myös ryhmän keskustelut ja listat poistetaan'
-        )
-
-        if (!confirmed) return
-
-        setBusy(true)
-        setError('')
-        setNotice('')
-
-        try {
-            await api(`/groups/${group.id}`, {
-                method: 'DELETE'
-            })
-
-            onDeleted(group.id)
-        } catch (error) {
-            setError(error.message)
-        } finally {
-            setBusy(false)
-        }
-    }
+        loadGroups()
+        return () => controller.abort()
+    }, [])
 
     return (
-        <article className="group-editor">
-            <h2>{group.name}</h2>
-            <p>{group.is_public ? 'Julkinen' : 'Yksityinen'}</p>
-
-            <form onSubmit={handleSave}>
-                <label>
-                    Ryhmän nimi
-                    <input 
-                        value={name}
-                        onChange={event => setName(event.target.value)}
-                        maxLength={50}
-                        required
-                        disabled={busy}/>
-                </label>
-
-                <label>
-                    Kuvaus
-                    <textarea
-                        value={description}
-                        onChange={event =>
-                            setDescription(event.target.value)
-                        }
-                        rows={4}
-                        disabled={busy}/>
-                </label>
-
-                <div className="group-actions">
-                    <button type="submit" disabled={busy}>
-                        Tallenna
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        disabled={busy}>
-                            Poista ryhmä
-                        </button>
-                </div>
-            </form>
-
-            {busy && <p role="status">Käsitellään…</p>}
+        <>
+            {loading && <p role="status">Ladataan ryhmiä...</p>}
             {error && <p role="alert">{error}</p>}
-            {notice && <p role="status">{notice}</p>}
-        </article>
+
+            {!loading && !error && groups.length === 0 && (
+                <p>Et omista vielä ryhmiä.</p>
+            )}
+
+            {groups.map(group => (
+                <article className="group-editor" key={group.id}>
+                    <h2>
+                        <Link to={`/groups/${group.id}`}>
+                            {group.name}
+                        </Link>
+                    </h2>
+                    <p>{group.description || 'Ei kuvausta.'}</p>
+                    <p>{group.is_public ? 'Julkinen' : 'Yksityinen'}</p>
+                </article>
+            ))}
+        </>
     )
 }
+
+
+
+
 
 export default function Groups() {
     const { user, loading } = useAuth()
