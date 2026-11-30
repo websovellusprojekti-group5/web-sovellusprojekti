@@ -13,6 +13,8 @@ import Profile from './pages/Profile'
 import ProfileLists from './pages/ProfileLists'
 import ProfileReviews from './pages/ProfileReviews'
 import CreateGroup from './pages/CreateGroup'
+import GroupDetails from './pages/GroupDetails'
+import PublicGroups from './pages/PublicGroups'
 
 function App() {
 
@@ -50,11 +52,10 @@ function App() {
             element={<Login />}
           />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/groups/new"
-           element={<CreateGroup />} 
-          />
-          <Route path="/groups" 
-          element={<Groups />} />
+          <Route path="/groups/public" element={<PublicGroups />} />
+          <Route path="/groups" element={<Groups />} />
+          <Route path="/groups/new"element={<CreateGroup />} />
+          <Route path="/groups/:id" element={<GroupDetails />} />
           <Route path="/users/:userId/lists" element={<ProfileLists />} />
           <Route path="/users/:userId/reviews" element={<ProfileReviews />} />
         </Routes>

@@ -65,7 +65,7 @@ export default function Navbar() {
                 user ? (
                   <>
                     <li className="nav-item">
-                      <Link className="nav-link" to="/groups">
+                      <Link className="nav-link" to="/groups/public">
                         Julkiset ryhmät
                       </Link>
                     </li>
