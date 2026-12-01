@@ -1,7 +1,6 @@
 import express from 'express'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { createReview, findMovieReviews, updateReview, deleteReview } from '../models/Review.js'
-import { createReview, findMovieReviews } from '../models/Review.js'
 import {
   addMovieToFavorites,
   isMovieFavorited,
