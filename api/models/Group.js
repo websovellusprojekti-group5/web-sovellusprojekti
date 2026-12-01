@@ -58,21 +58,41 @@ export const getOneGroup = async (groupId, userId) => {
                       AND gm.user_id = $2
                       AND gm.role = 'owner'
                       AND gm.request_status = 'accepted'
-                ) AS can_edit
-         FROM groups g
-         WHERE g.id = $1
-           AND (
-               g.is_public = true
-               OR EXISTS (
-                   SELECT 1
-                   FROM group_members gm
-                   WHERE gm.group_id = g.id
-                     AND gm.user_id = $2
-                     AND gm.request_status = 'accepted'
-               )
-           )`,
-        [groupId, userId]
-    )
+                ) AS can_edit,
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'id', u.id,
+                                'username', u.username,
+                                'role', gm.role
+                            )
+                            ORDER BY
+                                CASE WHEN gm.role = 'owner' THEN 0 ELSE 1 END,
+                                u.username,
+                                u.id
+                        )
+                        FROM group_members gm
+                        JOIN users u ON u.id = gm.user_id
+                        WHERE gm.group_id = g.id
+                        AND gm.request_status = 'accepted'
+                    ),
+                    '[]'::json
+                ) AS members
+                        FROM groups g
+                        WHERE g.id = $1
+                        AND (
+                            g.is_public = true
+                            OR EXISTS (
+                                SELECT 1
+                                FROM group_members gm
+                                WHERE gm.group_id = g.id
+                                    AND gm.user_id = $2
+                                    AND gm.request_status = 'accepted'
+                            )
+                        )`,
+                        [groupId, userId]
+                    )
 
     return result.rows[0]
 }
@@ -123,7 +143,7 @@ export const deleteGroup = async (groupId, userId) => {
                 AND gm.role = 'owner'
                 AND gm.request_status = 'accepted'
     )
-    RETURNING g.id`,[groupId, userId]
+    RETURNING g.id`, [groupId, userId]
     )
     return result.rows[0]
 }

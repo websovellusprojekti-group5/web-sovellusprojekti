@@ -74,11 +74,11 @@ function GroupContent({ id }) {
                 })
             })
 
-            setGroup(current => ({...current, ...data.group}))
+            setGroup(current => ({ ...current, ...data.group }))
             setEditing(false)
             setNotice('Muutokset tallennettu')
 
-         } catch (error) {
+        } catch (error) {
             setError(error.message)
         } finally {
             setBusy(false)
@@ -109,7 +109,7 @@ function GroupContent({ id }) {
         }
     }
 
-     if (loading) {
+    if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
     }
 
@@ -118,6 +118,30 @@ function GroupContent({ id }) {
     }
 
     return (
+        <div className="group-layout">
+        <aside className="group-members" aria-labelledby="members-heading">
+            <h2 id="members-heading">
+                Jäsenet ({group.members.length})
+            </h2>
+
+            {group.members.length === 0 ? (
+                <p>Ryhmässä ei ole vielä jäseniä.</p>
+            ) : (
+                <ul className="group-members-list">
+                    {group.members.map(member => (
+                        <li key={member.id}>
+                            <span>{member.username}</span>
+                            <span>
+                                {member.role === 'owner'
+                                    ? 'Omistaja'
+                                    : 'Jäsen'}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </aside>
+
         <article className="group-editor">
             <h1>{group.name}</h1>
             <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
@@ -194,6 +218,7 @@ function GroupContent({ id }) {
             {error && <p role="alert">{error}</p>}
             {notice && <p role="status">{notice}</p>}
         </article>
+    </div>
     )
 }
 
@@ -206,7 +231,7 @@ export default function GroupDetails() {
     }
 
     return (
-        <section className="groups-page">
+        <section className="groups-page group-details-page">
             {!user ? (
                 <p>
                     <Link to="/login">Kirjaudu</Link>
@@ -221,4 +246,3 @@ export default function GroupDetails() {
         </section>
     )
 }
-        
