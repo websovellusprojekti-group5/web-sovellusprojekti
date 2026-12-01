@@ -41,7 +41,7 @@ function GroupContent({ id }) {
                             if (!controller.signal.aborted) {
                                 setJoinRequests(requestsData.joinRequests)
                             }
-                        } catch (error) {
+                        } catch {
                             if (!controller.signal.aborted) {
                                 setRequestsError('Liittymispyyntöjen hakeminen epäonnistui.')
                             }
@@ -207,6 +207,32 @@ function GroupContent({ id }) {
             setBusy(false)
         }
     }
+    async function handleLeave() {
+        if (busy) return
+
+        const confirmed = window.confirm(
+            `Haluatko poistua ryhmästä "${group.name}"? ` +
+            'Jos olet viimeinen hyväksytty jäsen, ryhmä ja sen sisältö poistetaan.'
+        )
+
+        if (!confirmed) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/membership`, {
+                method: 'DELETE',
+            })
+
+            navigate('/profile', { replace: true })
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
 
     if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
@@ -333,6 +359,15 @@ function GroupContent({ id }) {
                                     Poista ryhmä
                                 </button>
                             </div>
+                        )}
+                        {group.is_member && (
+                            <button
+                                type="button"
+                                onClick={handleLeave}
+                                disabled={busy}
+                            >
+                                Poistu ryhmästä
+                            </button>
                         )}
                     </>
                 )}
