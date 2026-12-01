@@ -1,4 +1,4 @@
-import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups } from '../models/Group.js'
+import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups } from '../models/Group.js'
 
 export const postGroup = async (req, res, next) => {
     try {
@@ -54,7 +54,14 @@ export const getGroups = async (req, res, next) => {
         next(error)
     }
 }
-
+export const getMembershipGroups = async (req, res, next) => {
+    try {
+        const groups = await getUserGroups(req.user.id)
+        return res.status(200).json({ groups })
+    } catch (error) {
+        next(error)
+    }
+}
 export const getGroup = async (req, res, next) => {
     try {
         const { id } = req.params

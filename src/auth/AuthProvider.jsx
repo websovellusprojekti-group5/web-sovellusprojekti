@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "../api";
 
 const authContext = createContext(null)
@@ -7,21 +7,25 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    api('/auth/me')
-        .then(data => setUser(data.user))
-        .catch(error => {
-            setUser(null)
+  const checkSession = useCallback(async () => {
+    try {
+      const data = await api('/auth/me')
+      setUser(data.user)
+      return data.user
+    } catch (error) {
+      if (error.status === 401) {
+        setUser(null)
+        return null
+      }
+      throw error
+    }
+  }, [])
 
-            if (error.status !== 401) {
-                console.error(
-                    'Kirjautumistilan tarkistus epäonnistui:',
-                    error
-                )
-            }
-        })
-        .finally(() => setLoading(false))
-}, [])
+  useEffect(() => {
+    checkSession()
+    .catch(console.error)
+    .finally(() => setLoading(false))
+  }, [checkSession])
 
   async function login(email, password) {
     const data = await api('/auth/login',
@@ -39,7 +43,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <authContext.Provider value={{ user, loading, login, logout }}>
+    <authContext.Provider value={{ user, loading, login, logout, checkSession }}>
       {children}
     </authContext.Provider>
   );

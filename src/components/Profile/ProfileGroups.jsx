@@ -12,7 +12,7 @@ export default function ProfileGroups() {
 
         async function loadGroups() {
             try {
-                const data = await api('/groups/mine', {
+                const data = await api('/groups/memberships', {
                     signal: controller.signal,
                 })
                 if (!controller.signal.aborted) {
