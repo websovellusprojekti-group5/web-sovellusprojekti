@@ -52,17 +52,15 @@ function App() {
             exact
             element={<Login />}
           />
-          <Route element={<ProtectedRoute/>}>
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/groups/new"
-           element={<CreateGroup />} />
-           </Route>
-          <Route path="/groups/public" element={<PublicGroups />} />
-          <Route path="/groups" element={<Groups />} />
-          <Route path="/groups/new"element={<CreateGroup />} />
-          <Route path="/groups/:id" element={<GroupDetails />} />
-          <Route path="/users/:userId/lists" element={<ProfileLists />} />
-          <Route path="/users/:userId/reviews" element={<ProfileReviews />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/groups" element={<Groups />} />
+            <Route path="/groups/new" element={<CreateGroup />} />
+            <Route path="/groups/public" element={<PublicGroups />} />
+            <Route path="/groups/:id" element={<GroupDetails />} />
+            <Route path="/users/:userId/lists" element={<ProfileLists />} />
+            <Route path="/users/:userId/reviews" element={<ProfileReviews />} />
+          </Route>
         </Routes>
       </main>
     </>
