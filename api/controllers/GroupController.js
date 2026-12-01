@@ -1,4 +1,4 @@
-import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups } from '../models/Group.js'
+import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups, createJoinRequest, cancelJoinRequest, getPendingJoinRequests, decideJoinRequest } from '../models/Group.js'
 
 export const postGroup = async (req, res, next) => {
     try {
@@ -200,6 +200,148 @@ export const getMyGroups = async (req, res, next) => {
     try {
         const groups = await getOwnedGroups(req.user.id)
         return res.status(200).json({ groups })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const postJoinRequest = async (req, res, next) => {
+    try {
+        const groupId = Number(req.params.id)
+
+        if (
+            !/^[1-9]\d*$/.test(req.params.id) ||
+            !Number.isSafeInteger(groupId) ||
+            groupId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Invalid group ID'
+            })
+        }
+
+        const joinRequest = await createJoinRequest(groupId, req.user.id)
+
+        if (!joinRequest) {
+            return res.status(400).json({
+                message: 'Group not found or you cannot join it'
+            })
+        }
+
+        return res.status(201).json({
+            message: 'Join request created successfully',
+            joinRequest
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const deleteJoinRequest = async (req, res, next) => {
+    try {
+        const groupId = Number(req.params.id)
+
+        if (
+            !/^[1-9]\d*$/.test(req.params.id) ||
+            !Number.isSafeInteger(groupId) ||
+            groupId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Invalid group ID'
+            })
+        }
+
+        const joinRequest = await cancelJoinRequest(groupId, req.user.id)
+
+        if (!joinRequest) {
+            return res.status(404).json({
+                message: 'Pending join request not found or you cannot cancel it'
+            })
+        }
+
+        return res.status(204).end()
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const getJoinRequests = async (req, res, next) => {
+    try {
+        const groupId = Number(req.params.id)
+
+        if (
+            !/^[1-9]\d*$/.test(req.params.id) ||
+            !Number.isSafeInteger(groupId) ||
+            groupId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Invalid group ID'
+            })
+        }
+
+        const group = await getOneGroup(groupId, req.user.id)
+
+        if (!group) {
+            return res.status(404).json({
+                message: 'Group not found'
+            })
+        }
+
+        if (!group.can_edit) {
+            return res.status(403).json({
+                message: 'Only group owners can view join requests'
+            })
+        }
+
+        const joinRequests = await getPendingJoinRequests(
+            groupId,
+            req.user.id
+        )
+
+        return res.status(200).json({ joinRequests })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const patchJoinRequest = async (req, res, next) => {
+    try {
+        const groupId = Number(req.params.id)
+        const requesterId = Number(req.params.userId)
+        const status = req.body?.status
+
+        if (
+            !/^[1-9]\d*$/.test(req.params.id) ||
+            !/^[1-9]\d*$/.test(req.params.userId) ||
+            !Number.isSafeInteger(groupId) ||
+            !Number.isSafeInteger(requesterId) ||
+            groupId > 2147483647 ||
+            requesterId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Invalid group ID or user ID'
+            })
+        }
+
+        if (!['accepted', 'rejected'].includes(status)) {
+            return res.status(400).json({
+                message: 'Status must be either accepted or rejected'
+            })
+        }
+
+        const joinRequest = await decideJoinRequest(
+            groupId,
+            req.user.id,
+            requesterId,
+            status
+        )
+
+        if (!joinRequest) {
+            return res.status(404).json({
+                message: 'Pending request not found or you do not have permission to process it'
+            })
+        }
+
+        return res.status(200).json({ joinRequest })
     } catch (error) {
         next(error)
     }
