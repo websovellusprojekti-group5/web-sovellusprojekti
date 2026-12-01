@@ -108,6 +108,32 @@ function GroupContent({ id }) {
             setBusy(false)
         }
     }
+    async function handleLeave() {
+        if (busy) return
+
+        const confirmed = window.confirm(
+            `Haluatko poistua ryhmästä "${group.name}"? ` +
+            'Jos olet viimeinen hyväksytty jäsen, ryhmä ja sen sisältö poistetaan.'
+        )
+
+        if (!confirmed) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/membership`, {
+                method: 'DELETE',
+            })
+
+            navigate('/profile', { replace: true })
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
 
     if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
@@ -119,106 +145,115 @@ function GroupContent({ id }) {
 
     return (
         <div className="group-layout">
-        <aside className="group-members" aria-labelledby="members-heading">
-            <h2 id="members-heading">
-                Jäsenet ({group.members.length})
-            </h2>
+            <aside className="group-members" aria-labelledby="members-heading">
+                <h2 id="members-heading">
+                    Jäsenet ({group.members.length})
+                </h2>
 
-            {group.members.length === 0 ? (
-                <p>Ryhmässä ei ole vielä jäseniä.</p>
-            ) : (
-                <ul className="group-members-list">
-                    {group.members.map(member => (
-                        <li key={member.id}>
-                            <span>{member.username}</span>
-                            <span>
-                                {member.role === 'owner'
-                                    ? 'Omistaja'
-                                    : 'Jäsen'}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </aside>
+                {group.members.length === 0 ? (
+                    <p>Ryhmässä ei ole vielä jäseniä.</p>
+                ) : (
+                    <ul className="group-members-list">
+                        {group.members.map(member => (
+                            <li key={member.id}>
+                                <span>{member.username}</span>
+                                <span>
+                                    {member.role === 'owner'
+                                        ? 'Omistaja'
+                                        : 'Jäsen'}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </aside>
 
-        <article className="group-editor">
-            <h1>{group.name}</h1>
-            <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
+            <article className="group-editor">
+                <h1>{group.name}</h1>
+                <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
 
-            {editing ? (
-                <form onSubmit={handleSave}>
-                    <label>
-                        Ryhmän nimi
-                        <input
-                            value={name}
-                            onChange={event => setName(event.target.value)}
-                            maxLength={50}
-                            required
-                            disabled={busy}
-                        />
-                    </label>
-
-                    <label>
-                        Kuvaus
-                        <textarea
-                            value={description}
-                            onChange={event =>
-                                setDescription(event.target.value)
-                            }
-                            rows={4}
-                            disabled={busy}
-                        />
-                    </label>
-
-                    <div className="group-actions">
-                        <button type="submit" disabled={busy}>
-                            Tallenna
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setEditing(false)
-                                setError('')
-                            }}
-                            disabled={busy}
-                        >
-                            Peruuta
-                        </button>
-                    </div>
-                </form>
-            ) : (
-                <>
-                    <p className="group-description">
-                        {group.description || 'Ei kuvausta.'}
-                    </p>
-
-                    {group.can_edit && (
-                        <div className="group-actions">
-                            <button
-                                type="button"
-                                onClick={startEditing}
+                {editing ? (
+                    <form onSubmit={handleSave}>
+                        <label>
+                            Ryhmän nimi
+                            <input
+                                value={name}
+                                onChange={event => setName(event.target.value)}
+                                maxLength={50}
+                                required
                                 disabled={busy}
-                            >
-                                Muokkaa
+                            />
+                        </label>
+
+                        <label>
+                            Kuvaus
+                            <textarea
+                                value={description}
+                                onChange={event =>
+                                    setDescription(event.target.value)
+                                }
+                                rows={4}
+                                disabled={busy}
+                            />
+                        </label>
+
+                        <div className="group-actions">
+                            <button type="submit" disabled={busy}>
+                                Tallenna
                             </button>
                             <button
                                 type="button"
-                                onClick={handleDelete}
+                                onClick={() => {
+                                    setEditing(false)
+                                    setError('')
+                                }}
                                 disabled={busy}
                             >
-                                Poista ryhmä
+                                Peruuta
                             </button>
                         </div>
-                    )}
-                </>
-            )}
+                    </form>
+                ) : (
+                    <>
+                        <p className="group-description">
+                            {group.description || 'Ei kuvausta.'}
+                        </p>
 
-            {busy && <p role="status">Käsitellään…</p>}
-            {error && <p role="alert">{error}</p>}
-            {notice && <p role="status">{notice}</p>}
-        </article>
-    </div>
+                        {group.can_edit && (
+                            <div className="group-actions">
+                                <button
+                                    type="button"
+                                    onClick={startEditing}
+                                    disabled={busy}
+                                >
+                                    Muokkaa
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleDelete}
+                                    disabled={busy}
+                                >
+                                    Poista ryhmä
+                                </button>
+                            </div>
+                        )}
+                        {group.is_member && (
+                            <button
+                                type="button"
+                                onClick={handleLeave}
+                                disabled={busy}
+                            >
+                                Poistu ryhmästä
+                            </button>
+                        )}
+                    </>
+                )}
+
+                {busy && <p role="status">Käsitellään…</p>}
+                {error && <p role="alert">{error}</p>}
+                {notice && <p role="status">{notice}</p>}
+            </article>
+        </div>
     )
 }
 
