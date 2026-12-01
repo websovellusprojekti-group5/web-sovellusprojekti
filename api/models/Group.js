@@ -49,16 +49,28 @@ export const getPublicGroups = async () => {
 
 export const getOneGroup = async (groupId, userId) => {
     const result = await pool.query(
-        `SELECT g.id, g.name, g.description, g.is_public, g.created_at
-        FROM groups g WHERE g.id = $1
-        AND (g.is_public = true
-        OR EXISTS (
-        SELECT 1 from group_members gm
-         WHERE gm.group_id = g.id
-         AND gm.user_id = $2
-         AND gm.request_status = 'accepted'
-         )
-        )`,
+        `SELECT g.id, g.name, g.description,
+                g.is_public, g.created_at,
+                EXISTS (
+                    SELECT 1
+                    FROM group_members gm
+                    WHERE gm.group_id = g.id
+                      AND gm.user_id = $2
+                      AND gm.role = 'owner'
+                      AND gm.request_status = 'accepted'
+                ) AS can_edit
+         FROM groups g
+         WHERE g.id = $1
+           AND (
+               g.is_public = true
+               OR EXISTS (
+                   SELECT 1
+                   FROM group_members gm
+                   WHERE gm.group_id = g.id
+                     AND gm.user_id = $2
+                     AND gm.request_status = 'accepted'
+               )
+           )`,
         [groupId, userId]
     )
 
