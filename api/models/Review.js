@@ -30,13 +30,13 @@ export async function createReview(userId, movie, rating, comment) {
   return result.rows[0]
 }
 
-export async function updateReview(reviewId, userId, comment) {
+export async function updateReview(reviewId, userId, comment, rating) {
   const result = await pool.query(
     `UPDATE reviews
-     SET comment = $1
-     WHERE id = $2 AND user_id = $3
+     SET comment = $1, rating = $2
+     WHERE id = $3 AND user_id = $4
      RETURNING id, user_id, rating, comment, created_at`,
-    [comment, reviewId, userId]
+    [comment, rating, reviewId, userId]
   )
   return result.rows[0]
 }
