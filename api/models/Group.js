@@ -59,6 +59,13 @@ export const getOneGroup = async (groupId, userId) => {
                       AND gm.role = 'owner'
                       AND gm.request_status = 'accepted'
                 ) AS can_edit,
+                 EXISTS (
+                     SELECT 1
+                    FROM group_members gm
+                    WHERE gm.group_id = g.id
+                        AND gm.user_id = $2
+                        AND gm.request_status = 'accepted'
+                 ) AS is_member,
                  (
                     SELECT gm.request_status
                     FROM group_members gm
@@ -181,6 +188,94 @@ export const getUserGroups = async (userId) => {
         [userId]
     )
     return result.rows
+}
+export const deleteGroupIfEmpty = async (client, groupId) => {
+    const result = await client.query(
+        `DELETE FROM groups AS g
+        WHERE g.id = $1
+        AND NOT EXISTS (
+            SELECT 1
+            FROM group_members AS gm
+            WHERE gm.group_id = g.id
+                AND gm.request_status = 'accepted'
+         )
+        RETURNING g.id`,
+        [groupId]
+    )
+    return result.rowCount > 0
+}
+export const leaveGroup = async (groupId, userId) => {
+    const client = await pool.connect()
+
+    try {
+        await client.query('BEGIN')
+
+        const groupResult = await client.query(
+            `SELECT id
+            FROM GROUPS
+            WHERE id = $1
+            FOR UPDATE`,
+            [groupId]
+        )
+        if (groupResult.rowCount === 0) {
+            await client.query('ROLLBACK')
+            return { status: 'not_found' }
+        }
+        const membershipResult = await client.query(
+            `SELECT role
+            FROM group_members
+            WHERE group_id = $1
+                AND user_id = $2
+                AND request_status = 'accepted'`,
+            [groupId, userId]
+        )
+        if (membershipResult.rowCount === 0) {
+            await client.query('ROLLBACK')
+            return { status: 'not_found' }
+        }
+        const membership = membershipResult.rows[0]
+
+        if (membership.role === 'owner') {
+            const remainingResult = await client.query(
+                `SELECT
+                    COUNT(*)::int AS members,
+                    COUNT(*) FILTER (
+                        WHERE role = 'owner'
+                        )::int AS owners
+                FROM group_members
+                WHERE group_id = $1
+                  AND user_id <> $2
+                  AND request_status = 'accepted'`,
+                [groupId, userId]
+            )
+            const remaining = remainingResult.rows[0]
+            if (remaining.members > 0 && remaining.owners === 0) {
+                await client.query('ROLLBACK')
+                return { status: 'owner_required' }
+            }
+        }
+
+        await client.query(
+            `DELETE FROM group_members
+             WHERE group_id = $1
+               AND user_id = $2`,
+            [groupId, userId]
+        )
+
+        const groupDeleted = await deleteGroupIfEmpty(client, groupId)
+
+        await client.query('COMMIT')
+
+        return {
+            status: 'left',
+            groupDeleted,
+        }
+    } catch (error) {
+        await client.query('ROLLBACK')
+        throw error
+    } finally {
+        client.release()
+    }
 }
 
 export const createJoinRequest = async (groupId, userId) => {

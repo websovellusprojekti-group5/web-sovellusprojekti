@@ -1,4 +1,4 @@
-import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups, createJoinRequest, cancelJoinRequest, getPendingJoinRequests, decideJoinRequest } from '../models/Group.js'
+import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups, leaveGroup as leaveGroupModel, createJoinRequest, cancelJoinRequest, getPendingJoinRequests, decideJoinRequest } from '../models/Group.js'
 
 export const postGroup = async (req, res, next) => {
     try {
@@ -342,6 +342,46 @@ export const patchJoinRequest = async (req, res, next) => {
         }
 
         return res.status(200).json({ joinRequest })
+    } catch (error) {
+        next(error)
+    }
+}
+export const leaveGroup = async (req, res, next) => {
+    try {
+        const { id } = req.params
+        const groupId = Number(id)
+
+        if (
+            !/^[1-9]\d*$/.test(id) ||
+            !Number.isSafeInteger(groupId) ||
+            groupId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Virheellinen ryhmätunniste.',
+            })
+        }
+
+        const result = await leaveGroupModel(groupId, req.user.id)
+
+        if (result.status === 'not_found') {
+            return res.status(404).json({
+                message: 'Ryhmää tai hyväksyttyä jäsenyyttä ei löytynyt.',
+            })
+        }
+
+        if (result.status === 'owner_required') {
+            return res.status(409).json({
+                message:
+                    'Siirrä omistajuus toiselle jäsenelle ennen poistumista.',
+            })
+        }
+
+        return res.status(200).json({
+            message: result.groupDeleted
+                ? 'Poistuit ryhmästä. Tyhjä ryhmä poistettiin.'
+                : 'Poistuit ryhmästä.',
+            groupDeleted: result.groupDeleted,
+        })
     } catch (error) {
         next(error)
     }
