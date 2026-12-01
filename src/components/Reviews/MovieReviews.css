@@ -47,3 +47,29 @@
 .review-list h3 { margin-top: 0; }
 .review-list time { font-size: .9rem; }
 .review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.review-edit-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  font: inherit;
+  resize: vertical;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.review-actions button {
+  padding: 8px 14px;
+  font: inherit;
+}
+
+.review-actions button:disabled {
+  opacity: 0.6;
+}
