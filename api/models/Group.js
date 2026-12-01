@@ -66,6 +66,12 @@ export const getOneGroup = async (groupId, userId) => {
                         AND gm.user_id = $2
                         AND gm.request_status = 'accepted'
                  ) AS is_member,
+                 (
+                    SELECT gm.request_status
+                    FROM group_members gm
+                    WHERE gm.group_id = g.id
+                      AND gm.user_id = $2
+                ) AS membership_status,
                 COALESCE(
                     (
                         SELECT json_agg(
@@ -270,4 +276,82 @@ export const leaveGroup = async (groupId, userId) => {
     } finally {
         client.release()
     }
+}
+
+export const createJoinRequest = async (groupId, userId) => {
+    const result = await pool.query(
+        `INSERT INTO group_members (group_id, user_id, role, request_status)
+         SELECT id, $2, 'member', 'pending'
+         FROM groups
+         WHERE id = $1 AND is_public = true
+         ON CONFLICT (group_id, user_id)
+         DO UPDATE SET request_status = 'pending'
+         WHERE group_members.request_status = 'rejected'
+         AND group_members.role = 'member'
+         RETURNING group_id, user_id, request_status`,
+        [groupId, userId]
+    )
+
+    return result.rows[0]
+}
+
+export const cancelJoinRequest = async (groupId, userId) => {
+    const result = await pool.query(
+        `DELETE FROM group_members
+         WHERE group_id = $1
+           AND user_id = $2
+           AND request_status = 'pending'
+         RETURNING group_id, user_id`,
+        [groupId, userId]
+    )
+
+    return result.rows[0]
+}
+
+export const getPendingJoinRequests = async (groupId, userId) => {
+    const result = await pool.query(
+        `SELECT u.id, u.username
+         FROM group_members gm
+         JOIN users u ON u.id = gm.user_id
+         WHERE gm.group_id = $1
+           AND gm.request_status = 'pending'
+           AND EXISTS (
+               SELECT 1
+               FROM group_members owner
+               WHERE owner.group_id = $1
+                 AND owner.user_id = $2
+                 AND owner.role = 'owner'
+                 AND owner.request_status = 'accepted'
+           )
+         ORDER BY u.username, u.id`,
+        [groupId, userId]
+    )
+
+    return result.rows
+}
+
+export const decideJoinRequest = async (groupId, ownerId, requesterId, status) => {
+    if (!['accepted', 'rejected'].includes(status)) {
+        throw new Error('Virheellinen liittymispyynnön tila')
+    }
+
+    const result = await pool.query(
+        `UPDATE group_members gm
+         SET request_status = $4
+         WHERE gm.group_id = $1
+           AND gm.user_id = $3
+           AND gm.request_status = 'pending'
+           AND EXISTS (
+               SELECT 1
+               FROM group_members owner
+               WHERE owner.group_id = $1
+                 AND owner.user_id = $2
+                 AND owner.role = 'owner'
+                 AND owner.request_status = 'accepted'
+           )
+         RETURNING gm.user_id, gm.request_status`,
+        [groupId, ownerId, requesterId, status]
+    )
+
+    return result.rows[0]
 }

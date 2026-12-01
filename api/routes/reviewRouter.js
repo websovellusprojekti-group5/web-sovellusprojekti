@@ -1,6 +1,6 @@
 import express from 'express'
 import { requireAuth } from '../middleware/requireAuth.js'
-import { createReview, findMovieReviews } from '../models/Review.js'
+import { createReview, findMovieReviews, updateReview, deleteReview } from '../models/Review.js'
 import {
   addMovieToFavorites,
   isMovieFavorited,
@@ -109,6 +109,66 @@ router.post('/:movieId/reviews', requireAuth, async (req, res, next) => {
     }
     const review = await createReview(req.user.id, movie, rating, comment.trim())
     res.status(201).json({ review: { ...review, username: req.user.username } })
+  } catch (error) {
+    next(error)
+  }
+})
+
+router.param('reviewId', (req, res, next, value) => {
+  const id = Number(value)
+
+  if (!/^\d+$/.test(value) || !Number.isInteger(id)
+      || id < 1 || id > 2147483647) {
+    return res.status(400).json({
+      message: 'Virheellinen arvostelun tunnus.'
+    })
+  }
+
+  req.reviewId = id
+  next()
+})
+
+router.patch('/reviews/:reviewId', requireAuth, async (req, res, next) => {
+  const { comment } = req.body ?? {}
+
+  if (typeof comment !== 'string' || [...comment].length > 2000) {
+    return res.status(400).json({
+      message: 'Kommentin tulee olla tekstiä, enintään 2000 merkkiä.'
+    })
+  }
+
+  try {
+    const review = await updateReview(
+      req.reviewId,
+      req.user.id,
+      comment.trim()
+    )
+
+    if (!review) {
+      return res.status(404).json({
+        message: 'Arvostelua ei löydy tai se ei ole omasi.'
+      })
+    }
+
+    res.json({
+      review: { ...review, username: req.user.username }
+    })
+  } catch (error) {
+    next(error)
+  }
+})
+
+router.delete('/reviews/:reviewId', requireAuth, async (req, res, next) => {
+  try {
+    const review = await deleteReview(req.reviewId, req.user.id)
+
+    if (!review) {
+      return res.status(404).json({
+        message: 'Arvostelua ei löydy tai se ei ole omasi.'
+      })
+    }
+
+    res.json({ message: 'Arvostelu poistettiin.' })
   } catch (error) {
     next(error)
   }

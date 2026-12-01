@@ -15,6 +15,10 @@ function GroupContent({ id }) {
     const [busy, setBusy] = useState(false)
     const [name, setName] = useState('')
     const [description, setDescription] = useState('')
+    const { user } = useAuth()
+    const [joinRequested, setJoinRequested] = useState(false)
+    const [joinRequests, setJoinRequests] = useState([])
+    const [requestsError, setRequestsError] = useState('')
 
     useEffect(() => {
         const controller = new AbortController()
@@ -27,6 +31,22 @@ function GroupContent({ id }) {
 
                 if (!controller.signal.aborted) {
                     setGroup(data.group)
+                    setJoinRequested(data.group.membership_status === 'pending')
+                    if (data.group.can_edit) {
+                        try {
+                            const requestsData = await api(`/groups/${id}/join-requests`, {
+                                signal: controller.signal
+                            })
+
+                            if (!controller.signal.aborted) {
+                                setJoinRequests(requestsData.joinRequests)
+                            }
+                        } catch {
+                            if (!controller.signal.aborted) {
+                                setRequestsError('Liittymispyyntöjen hakeminen epäonnistui.')
+                            }
+                        }
+                    }
                 }
             } catch (error) {
                 if (!controller.signal.aborted) {
@@ -42,6 +62,85 @@ function GroupContent({ id }) {
         loadGroup()
         return () => controller.abort()
     }, [id])
+
+    async function handleJoinRequest() {
+        if (busy) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/join`, { method: 'POST' })
+            setJoinRequested(true)
+            setNotice('Liittymispyyntö lähetetty')
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function handleCancelJoinRequest() {
+        if (busy) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/join`, { method: 'DELETE' })
+            setJoinRequested(false)
+            setNotice('Liittymispyyntö peruutettu.')
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function handleJoinDecision(requester, status) {
+        if (busy) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/join-requests/${requester.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status })
+            })
+
+            setJoinRequests(previous =>
+                previous.filter(request => request.id !== requester.id)
+            )
+
+            if (status === 'accepted') {
+                setGroup(current => ({
+                    ...current,
+                    members: [
+                        ...current.members,
+                        {
+                            id: requester.id,
+                            username: requester.username,
+                            role: 'member'
+                        }
+                    ]
+                }))
+            }
+
+            setNotice(
+                status === 'accepted'
+                    ? 'Liittymispyyntö hyväksytty.'
+                    : 'Liittymispyyntö hylätty.'
+            )
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
 
     function startEditing() {
         setName(group.name)
@@ -171,6 +270,30 @@ function GroupContent({ id }) {
             <article className="group-editor">
                 <h1>{group.name}</h1>
                 <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
+                {group.is_public &&
+                    !group.members.some(member => member.id === user.id) && (
+                        <div className="group-actions">
+                            <button
+                                type="button"
+                                onClick={handleJoinRequest}
+                                disabled={busy || joinRequested}
+                            >
+                                {joinRequested
+                                    ? 'Pyyntö lähetetty'
+                                    : 'Lähetä liittymispyyntö'}
+                            </button>
+
+                            {joinRequested && (
+                                <button
+                                    type="button"
+                                    onClick={handleCancelJoinRequest}
+                                    disabled={busy}
+                                >
+                                    Peruuta liittymispyyntö
+                                </button>
+                            )}
+                        </div>
+                    )}
 
                 {editing ? (
                     <form onSubmit={handleSave}>
@@ -252,6 +375,41 @@ function GroupContent({ id }) {
                 {busy && <p role="status">Käsitellään…</p>}
                 {error && <p role="alert">{error}</p>}
                 {notice && <p role="status">{notice}</p>}
+                {group.can_edit && (
+                    <section>
+                        <h2>Liittymispyynnöt</h2>
+
+                        {requestsError ? (
+                            <p role="alert">{requestsError}</p>
+                        ) : joinRequests.length === 0 ? (
+                            <p>Ei odottavia liittymispyyntöjä.</p>
+                        ) : (
+                            <ul>
+                                {joinRequests.map(request => (
+                                    <li key={request.id}>
+                                        <span>{request.username}</span>
+
+                                        <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => handleJoinDecision(request, 'accepted')}
+                                        >
+                                            Hyväksy
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => handleJoinDecision(request, 'rejected')}
+                                        >
+                                            Hylkää
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                )}
             </article>
         </div>
     )
