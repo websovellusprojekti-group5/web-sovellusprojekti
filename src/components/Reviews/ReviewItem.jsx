@@ -9,6 +9,7 @@ export default function ReviewItem({
 }) {
     const [editing, setEditing] = useState(false)
     const [comment, setComment] = useState(review.comment)
+    const [rating, setRating] = useState(review.rating)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
 
@@ -25,7 +26,7 @@ export default function ReviewItem({
         try {
             const data = await api(`/movies/reviews/${review.id}`, {
                 method: 'PATCH',
-                body: JSON.stringify({ comment })
+                body: JSON.stringify({ comment, rating })
             })
 
             onUpdated(data.review)
@@ -77,9 +78,41 @@ export default function ReviewItem({
 
         {isOwner && editing ? (
           <form className="review-edit-form" onSubmit={save}>
-            <label htmlFor={`edit-${review.id}`}>
-              Muokkaa kommenttia
-            </label>
+ <fieldset disabled={busy}>
+    <legend>Tähtiarvio</legend>
+
+    <div className="review-stars">
+      {[1, 2, 3, 4, 5].map(value => (
+        <label key={value} className="review-star">
+          <input
+            type="radio"
+            name={`edit-rating-${review.id}`}
+            value={value}
+            required
+            checked={rating === value}
+            onChange={() => setRating(value)}
+          />
+
+          <span
+            className={value <= rating ? 'is-selected' : ''}
+            aria-hidden="true"
+          >
+            ★
+          </span>
+
+          <span className="review-sr-only">
+            {value} / 5 tähteä
+          </span>
+        </label>
+      ))}
+    </div>
+
+    <p>{rating} / 5 tähteä</p>
+  </fieldset>
+
+  <label htmlFor={`edit-${review.id}`}>
+    Muokkaa kommenttia
+  </label>
 
             <textarea
               id={`edit-${review.id}`}
@@ -99,8 +132,10 @@ export default function ReviewItem({
                 type="button"
                 disabled={busy}
                 onClick={() => {
-                  setEditing(false)
+                  setComment(review.comment || '')
+                  setRating(review.rating)
                   setError('')
+                  setEditing(true)
                 }}
               >
                 Peruuta
