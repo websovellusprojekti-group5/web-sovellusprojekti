@@ -1,17 +1,89 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import axios from "axios";
+import { useAuth } from '../auth/AuthProvider'
+import { api } from '../api'
 import './MovieDetails.css'
 import MovieReviews from '../components/Reviews/MovieReviews'
 
 export default function MovieDetails() {
     const { id } = useParams()
+    const { user, loading: authLoading } = useAuth()
+    const userId = user?.id
 
     const [result, setResult] = useState({
         id: null,
         movie: null,
         error: ''
     })
+    const [isFavorite, setIsFavorite] = useState(false)
+    const [favoriteLoading, setFavoriteLoading] = useState(false)
+    const [favoriteSaving, setFavoriteSaving] = useState(false)
+    const [favoriteError, setFavoriteError] = useState('')
+    const [favoriteMessage, setFavoriteMessage] = useState('')
+
+    useEffect(() => {
+        if (authLoading) return
+        if (!userId) {
+            setIsFavorite(false)
+            setFavoriteLoading(false)
+            setFavoriteError('')
+            return
+        }
+
+        const controller = new AbortController()
+        setIsFavorite(false)
+        setFavoriteError('')
+        setFavoriteMessage('')
+        setFavoriteLoading(true)
+
+        api(`/movies/${id}/favorite`, { signal: controller.signal })
+            .then(data => {
+                if (!controller.signal.aborted) {
+                    setIsFavorite(data.isFavorite)
+                }
+            })
+            .catch(error => {
+                if (!controller.signal.aborted) {
+                    setFavoriteError(error.message || 'Suosikkitilan tarkistaminen epäonnistui.')
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setFavoriteLoading(false)
+            })
+
+        return () => controller.abort()
+    }, [id, userId, authLoading])
+
+    async function toggleFavorite() {
+        setFavoriteSaving(true)
+        setFavoriteError('')
+        setFavoriteMessage('')
+
+        try {
+            if (isFavorite) {
+                const result = await api(`/movies/${id}/favorite`, { method: 'DELETE' })
+                setIsFavorite(false)
+                setFavoriteMessage(
+                    result.removed
+                        ? 'Elokuva poistettiin suosikeista.'
+                        : 'Elokuva ei ollut suosikeissasi.'
+                )
+            } else {
+                const result = await api(`/movies/${id}/favorite`, { method: 'POST' })
+                setIsFavorite(true)
+                setFavoriteMessage(
+                    result.added
+                        ? 'Elokuva lisättiin suosikkeihin.'
+                        : 'Elokuva on jo suosikeissasi.'
+                )
+            }
+        } catch (error) {
+            setFavoriteError(error.message || 'Suosikkien päivittäminen epäonnistui.')
+        } finally {
+            setFavoriteSaving(false)
+        }
+    }
 
     useEffect(() => {
         const controller = new AbortController()
@@ -76,6 +148,30 @@ export default function MovieDetails() {
 
                     <div>
                         <h1>{movie.title}</h1>
+
+                        {!authLoading && (user ? (
+                            <div>
+                                <button
+                                    type="button"
+                                    onClick={toggleFavorite}
+                                    disabled={favoriteLoading || favoriteSaving}
+                                >
+                                    {favoriteLoading
+                                        ? 'Tarkistetaan suosikkeja…'
+                                        : favoriteSaving
+                                            ? isFavorite
+                                                ? 'Poistetaan…'
+                                                : 'Lisätään…'
+                                            : isFavorite
+                                                ? 'Poista suosikeista'
+                                                : 'Lisää suosikkeihin'}
+                                </button>
+                                {favoriteError && <p role="alert">{favoriteError}</p>}
+                                {favoriteMessage && <p role="status">{favoriteMessage}</p>}
+                            </div>
+                        ) : (
+                            <p><Link to="/login">Kirjaudu sisään lisätäksesi suosikkeihin.</Link></p>
+                        ))}
 
                         {movie.tagline && (
                             <p><em>{movie.tagline}</em></p>

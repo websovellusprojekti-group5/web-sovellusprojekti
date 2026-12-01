@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import {useAuth} from '../auth/AuthProvider'
 import {api} from '../api'
@@ -69,6 +69,22 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                     lists.map(list => (
                         <article key={list.id}>
                             <h2>{list.name}</h2>
+                            {list.movies.length === 0 ? (
+                                <p>Lista on vielä tyhjä.</p>
+                            ) : (
+                                <ul>
+                                    {list.movies.map(movie => (
+                                        <li key={movie.tmdb_id}>
+                                            <Link to={`/movies/${movie.tmdb_id}`}>
+                                                {movie.title}
+                                            </Link>
+                                            {movie.release_date && (
+                                                <span> ({movie.release_date.slice(0, 4)})</span>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </article>
                     ))
                 )}
