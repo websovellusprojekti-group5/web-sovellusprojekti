@@ -1,14 +1,31 @@
 import { pool } from './db.js'
+import { ensureFavoriteListForUser } from './Favorite.js'
 
 export const createUser = async (username, email, passwordHash) => {
-    const result = await pool.query(
-        `INSERT INTO users (username, email, password_hash)
-        VALUES ($1, $2, $3)
-        RETURNING id, username, email, created_at`,
-        [username, email, passwordHash]
-    )
+    const client = await pool.connect()
 
-    return result.rows[0]
+    try {
+        await client.query('BEGIN')
+        const result = await client.query(
+            `INSERT INTO users (username, email, password_hash)
+            VALUES ($1, $2, $3)
+            RETURNING id, username, email, created_at`,
+            [username, email, passwordHash]
+        )
+        await client.query(
+            `INSERT INTO lists (user_id, name, is_public)
+            VALUES ($1, 'Suosikit', true)`,
+            [result.rows[0].id]
+        )
+        await client.query('COMMIT')
+
+        return result.rows[0]
+    } catch (error) {
+        await client.query('ROLLBACK')
+        throw error
+    } finally {
+        client.release()
+    }
 }
 export const findUserByEmail = async (email) => {
     const result = await pool.query(
@@ -57,11 +74,29 @@ export const findReviewsByUserId = async (userId) => {
     return result.rows
 }
 export const findListsByUserId = async(userId) => {
+    await ensureFavoriteListForUser(userId)
     const result = await pool.query(
-        `SELECT id, name
+        `SELECT
+            lists.id,
+            lists.name,
+            lists.is_public,
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'tmdb_id', movies.tmdb_id,
+                        'title', movies.title,
+                        'poster_path', movies.poster_path,
+                        'release_date', movies.release_date
+                    ) ORDER BY movies.title
+                ) FILTER (WHERE movies.id IS NOT NULL),
+                '[]'::json
+            ) AS movies
         FROM lists
-        WHERE user_id = $1
-        ORDER BY id DESC`,
+        LEFT JOIN list_movies ON list_movies.list_id = lists.id
+        LEFT JOIN movies ON movies.id = list_movies.movie_id
+        WHERE lists.user_id = $1
+        GROUP BY lists.id
+        ORDER BY lists.id DESC`,
         [userId]
     )
     return result.rows
