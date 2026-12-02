@@ -69,9 +69,9 @@ export default function Navbar() {
                         Julkiset ryhmät
                       </Link>
                     </li>
-                    <li className="nav-item">
-                      <Link className="nav-link" to="/groups/new">
-                        Luo ryhmä
+                    <li className="nav-item groups-info">
+                      <Link className="nav-link" to="/groups">
+                        Omat ryhmät
                       </Link>
                     </li>
                     <li className="nav-item user-info">
