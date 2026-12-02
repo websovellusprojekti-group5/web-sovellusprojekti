@@ -188,6 +188,55 @@
     font-size: 22px;
 }
 
+.list-create-form {
+    display: grid;
+    gap: 10px;
+    max-width: 520px;
+    margin: 20px 0;
+}
+
+.list-create-form label {
+    font-weight: 600;
+}
+
+.list-create-form > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.list-create-form input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    font: inherit;
+}
+
+.list-create-form button {
+    padding: 10px 16px;
+    border: 1px solid #a5b4fc;
+    border-radius: 8px;
+    background: #4338ca;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-create-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.list-create-form p {
+    margin: 0;
+    color: #fda4af;
+}
+
 .profile-review,
 .profile-page > section > article {
     padding: 24px;
