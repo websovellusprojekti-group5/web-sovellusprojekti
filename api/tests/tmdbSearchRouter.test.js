@@ -106,6 +106,10 @@ describe('GET /api/tmdb/search', () => {
             })
             .mockResolvedValueOnce({
                 ok: true,
+                json: async () => ({ results: [] })
+            })
+            .mockResolvedValueOnce({
+                ok: true,
                 json: async () => ({ results: [titleMatch, keywordMatch] })
             })
 
@@ -116,11 +120,11 @@ describe('GET /api/tmdb/search', () => {
         expect(response.status).toBe(200)
         expect(response.body.results).toEqual([titleMatch, keywordMatch])
         expect(response.body.total_results).toBe(2)
-        expect(fetchMock).toHaveBeenCalledTimes(3)
+        expect(fetchMock).toHaveBeenCalledTimes(4)
 
         // Check that user input and keyword IDs reach the correct TMDB requests.
         const movieUrl = new URL(fetchMock.mock.calls[0][0])
-        const discoverUrl = new URL(fetchMock.mock.calls[2][0])
+        const discoverUrl = new URL(fetchMock.mock.calls[3][0])
         expect(movieUrl.searchParams.get('query')).toBe('Alien')
         expect(discoverUrl.pathname).toBe('/3/discover/movie')
         expect(discoverUrl.searchParams.get('with_keywords')).toBe('123|456')
@@ -159,7 +163,7 @@ describe('GET /api/tmdb/search', () => {
         expect(response.status).toBe(200)
         expect(response.body.results).toEqual([])
         expect(response.body.total_results).toBe(0)
-        expect(fetchMock).toHaveBeenCalledTimes(2)
+        expect(fetchMock).toHaveBeenCalledTimes(3)
     })
 
     it('returns movie matches when no keywords match', async()=>{
