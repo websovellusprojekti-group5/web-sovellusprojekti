@@ -39,13 +39,13 @@ export default function PublicGroups() {
     <section className="groups-page">
       <h1>Julkiset ryhmät</h1>
       <label htmlFor="group-search">Hae julkisia ryhmiä</label>
-<input
-  id="group-search"
-  type="search"
-  placeholder="Ryhmän nimi tai kuvaus"
-  value={search}
-  onChange={event => setSearch(event.target.value)}
-/>
+      <input
+        id="group-search"
+        type="search"
+        placeholder="Ryhmän nimi tai kuvaus"
+        value={search}
+        onChange={event => setSearch(event.target.value)}
+      />
       {loading && <p role="status">Ladataan ryhmiä…</p>}
       {error && <p role="alert">{error}</p>}
       {!loading && !error && filteredGroups.length === 0 && <p>Ryhmiä ei löytynyt.</p>}
