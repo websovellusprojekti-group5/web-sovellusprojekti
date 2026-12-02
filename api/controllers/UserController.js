@@ -1,13 +1,4 @@
-<<<<<<< HEAD
-import { findProfileById, findListsByUserId, findReviewsByUserId, deleteUser } from "../models/User.js";
-=======
-import {
-    createListForUser,
-    findProfileById,
-    findListsByUserId,
-    findReviewsByUserId
-} from "../models/User.js";
->>>>>>> origin/main
+import { findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser } from "../models/User.js";
 
 export const getProfile = async (req, res, next) => {
     try {
