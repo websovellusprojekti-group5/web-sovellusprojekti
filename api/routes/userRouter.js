@@ -4,10 +4,13 @@ import {requireProfileAccess} from '../middleware/requireProfileAccess.js'
 import {
     getProfile,
     getUserLists,
-    getUserReviews
+    getUserReviews,
+    postUserList
 } from '../controllers/UserController.js'
 
 const router = express.Router()
+
+router.post('/me/lists', requireAuth, postUserList)
 
 router.get('/:userId', requireAuth, requireProfileAccess, getProfile)
 

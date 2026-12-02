@@ -101,3 +101,14 @@ export const findListsByUserId = async(userId) => {
     )
     return result.rows
 }
+
+export const createListForUser = async (userId, name) => {
+    const result = await pool.query(
+        `INSERT INTO lists (user_id, name)
+         VALUES ($1, $2)
+         RETURNING id, name, is_public`,
+        [userId, name]
+    )
+
+    return result.rows[0]
+}
