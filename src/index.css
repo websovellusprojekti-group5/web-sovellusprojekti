@@ -239,8 +239,8 @@ main .group-members-list li span:last-child {
 
 .movie-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 28px 22px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 50px 20px;
   padding: 24px 0;
 }
 
@@ -254,14 +254,14 @@ main .movie-card img {
 }
 
 main .movie-card h2 {
-  margin: 12px 0 6px;
-  font-size: 1rem;
-  line-height: 1.4;
+  margin: 12px 0 2px;
+  font-size: 1.2rem;
+  line-height: 1.2;
 }
 
 main .movie-card p {
   color: var(--app-muted);
-  font-size: 0.9rem;
+  font-size: 1.1rem;
 }
 
 /* Navigaation värit */
@@ -334,4 +334,19 @@ main [role="alert"] {
   *::after {
     transition: none !important;
   }
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 24px 0;
+  gap: 16px;
+}
+
+.page-number {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--app-muted);
 }
