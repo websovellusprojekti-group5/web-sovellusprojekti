@@ -14,7 +14,7 @@ function OwnedGroups() {
 
         async function loadGroups() {
             try {
-                const data = await api('/groups/mine', {
+                const data = await api('/groups/memberships', {
                     signal: controller.signal
                 })
 
@@ -43,7 +43,7 @@ function OwnedGroups() {
             {error && <p role="alert">{error}</p>}
 
             {!loading && !error && groups.length === 0 && (
-                <p>Et omista vielä ryhmiä.</p>
+                <p>Et ole vielä missään ryhmässä</p>
             )}
 
             {groups.map(group => (
