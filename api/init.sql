@@ -42,7 +42,9 @@ role varchar(20) not null default 'member'
     check (role in ('owner', 'member')),
 request_status varchar(20) not null default 'pending'
     check (request_status in ('pending', 'accepted', 'rejected')),
+joined_at timestamp,
 primary key (group_id, user_id)
+
 );
 
 create table lists (

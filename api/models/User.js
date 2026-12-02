@@ -101,3 +101,80 @@ export const findListsByUserId = async(userId) => {
     )
     return result.rows
 }
+export const deleteUser = async (userId) => {
+    const client = await pool.connect()
+    
+    try {
+        await client.query('BEGIN')
+
+        const user = await client.query(
+            `SELECT id FROM users WHERE id = $1 FOR UPDATE`,
+            [userId]
+        )
+        if (user.rowCount === 0) {
+            await client.query('ROLLBACK')
+            return false
+        }
+        const groups = await client.query(
+            `SELECT g.id
+            FROM groups g
+            JOIN group_members gm ON gm.group_id = g.id
+            WHERE gm.user_id = $1
+                AND gm.request_status = 'accepted'
+            ORDER BY g.id
+            FOR UPDATE of g`,
+            [userId]
+        )
+        for (const group of groups.rows) {
+            const members = await client.query(
+                `SELECT user_id, role
+                FROM group_members
+                WHERE group_id = $1
+                    AND request_status = 'accepted'
+                ORDER BY joined_at ASC NULLS LAST, user_id ASC
+                FOR UPDATE`,
+                [group.id]
+            )
+
+            const departing = members.rows.find(
+                member => member.user_id === userId
+            )
+            const remaining  = members.rows.filter(
+                member => member.user_id !== userId
+            )
+
+            if (remaining.length === 0) {
+                await client.query(
+                    `DELETE FROM groups WHERE id = $1`,
+                    [group.id]
+                )
+                continue
+            }
+            const hasOtherOwner = remaining.some(
+                member => member.role === 'owner'
+            )
+
+            if (departing?.role === 'owner' && !hasOtherOwner) {
+                const successor = remaining[0]
+                
+                await client.query(
+                    `UPDATE group_members
+                    SET role = 'owner'
+                    WHERE group_id = $1 AND user_id = $2`,
+                    [group.id, successor.user_id]
+                )
+            }
+        }
+        await client.query(
+            `DELETE FROM users WHERE id = $1`,
+            [userId]
+        )
+        await client.query('COMMIT')
+            return true
+    } catch (error) {
+        await client.query('ROLLBACK')
+        throw error        
+    } finally {
+        client.release()
+    }
+}

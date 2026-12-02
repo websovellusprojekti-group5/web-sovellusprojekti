@@ -1,4 +1,4 @@
-import { findProfileById, findListsByUserId, findReviewsByUserId } from "../models/User.js";
+import { findProfileById, findListsByUserId, findReviewsByUserId, deleteUser } from "../models/User.js";
 
 export const getProfile = async (req, res, next) => {
     try {
@@ -48,6 +48,30 @@ export const getUserReviews = async (req, res, next) => {
         return res.status(200).json({
             profile,
             reviews
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+export const deleteAccount = async (req, res, next) => {
+    try {
+        const deleted = await deleteUser(req.user.id)
+
+        if (!deleted) {
+            return res.status(404).json({
+                message: 'Käyttäjää ei löytynyt.'
+            })
+        }
+
+        res.clearCookie('auth', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/'
+        })
+
+        return res.status(200).json({
+            message: 'Käyttäjätili poistettu.'
         })
     } catch (error) {
         next(error)

@@ -4,13 +4,14 @@ import {requireProfileAccess} from '../middleware/requireProfileAccess.js'
 import {
     getProfile,
     getUserLists,
-    getUserReviews
+    getUserReviews,
+    deleteAccount
 } from '../controllers/UserController.js'
 
 const router = express.Router()
 
 router.get('/:userId', requireAuth, requireProfileAccess, getProfile)
-
+router.delete('/me', requireAuth, deleteAccount)
 router.get(
     '/:userId/lists',
     requireAuth,
