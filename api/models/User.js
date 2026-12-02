@@ -101,6 +101,7 @@ export const findListsByUserId = async(userId) => {
     )
     return result.rows
 }
+<<<<<<< HEAD
 export const deleteUser = async (userId) => {
     const client = await pool.connect()
     
@@ -178,3 +179,16 @@ export const deleteUser = async (userId) => {
         client.release()
     }
 }
+=======
+
+export const createListForUser = async (userId, name) => {
+    const result = await pool.query(
+        `INSERT INTO lists (user_id, name)
+         VALUES ($1, $2)
+         RETURNING id, name, is_public`,
+        [userId, name]
+    )
+
+    return result.rows[0]
+}
+>>>>>>> origin/main

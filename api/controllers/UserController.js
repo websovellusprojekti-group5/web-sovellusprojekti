@@ -1,4 +1,13 @@
+<<<<<<< HEAD
 import { findProfileById, findListsByUserId, findReviewsByUserId, deleteUser } from "../models/User.js";
+=======
+import {
+    createListForUser,
+    findProfileById,
+    findListsByUserId,
+    findReviewsByUserId
+} from "../models/User.js";
+>>>>>>> origin/main
 
 export const getProfile = async (req, res, next) => {
     try {
@@ -34,6 +43,31 @@ export const getUserLists = async (req, res, next) => {
         next(error)
     }
 }
+
+export const postUserList = async (req, res, next) => {
+    try {
+        const { name } = req.body ?? {}
+
+        if (typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({
+                message: 'List name is required'
+            })
+        }
+
+        if (name.trim().length > 100) {
+            return res.status(400).json({
+                message: 'List name must be at most 100 characters'
+            })
+        }
+
+        const list = await createListForUser(req.user.id, name.trim())
+
+        return res.status(201).json({ list })
+    } catch (error) {
+        next(error)
+    }
+}
+
 export const getUserReviews = async (req, res, next) => {
     try {
         const profile = await findProfileById(req.params.userId)
