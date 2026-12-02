@@ -1,0 +1,16 @@
+.not-found-page {
+  display: grid;
+  place-items: center;
+  min-height: 65vh;
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+  text-align: center;
+}
