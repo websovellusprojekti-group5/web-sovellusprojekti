@@ -41,9 +41,12 @@ export function AuthProvider({ children }) {
     await api('/auth/logout', { method: 'POST' });
     setUser(null);
   }
-
+async function deleteAccount() {
+    await api('/users/me', { method: 'DELETE' })
+    setUser(null)
+}
   return (
-    <authContext.Provider value={{ user, loading, login, logout, checkSession }}>
+    <authContext.Provider value={{ user, loading, login, logout, checkSession, deleteAccount }}>
       {children}
     </authContext.Provider>
   );

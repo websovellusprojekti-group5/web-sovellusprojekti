@@ -103,6 +103,8 @@ export default function Navbar() {
                       <div className="menu" aria-labelledby="profileMenu">
                         <Link className="menu-item" to="/profile">
                           Näytä profiili</Link>
+                        <Link className="menu-item" to="/settings">Asetukset
+                        </Link>
                         <button
                           className="menu-item"
                           type="button"
