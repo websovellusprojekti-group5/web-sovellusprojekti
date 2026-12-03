@@ -1,4 +1,4 @@
-import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups, leaveGroup as leaveGroupModel, createJoinRequest, cancelJoinRequest, getPendingJoinRequests, decideJoinRequest } from '../models/Group.js'
+import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups, leaveGroup as leaveGroupModel, createJoinRequest, cancelJoinRequest, getPendingJoinRequests, decideJoinRequest, getGroupReviews } from '../models/Group.js'
 
 export const postGroup = async (req, res, next) => {
     try {
@@ -383,6 +383,37 @@ export const leaveGroup = async (req, res, next) => {
             groupDeleted: result.groupDeleted,
         })
     } catch (error) {
+        next(error)
+    }
+}
+
+export const getMemberReviews = async (req, res, next) => {
+    try {
+        const { id } = req.params
+        const groupId = Number(id)
+
+        if (
+            !/^[1-9]\d*$/.test(id) ||
+            !Number.isSafeInteger(groupId) ||
+            groupId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Virheellinen ryhmätunniste.',
+            })
+        }
+
+        const group = await getOneGroup(groupId, req.user.id)
+
+        if (!group) {
+            return res.status(404).json({
+                message: 'Ryhmää ei löytynyt.',
+            })
+        }
+
+        const reviews = await getGroupReviews(groupId)
+
+        return res.status(200).json({ reviews })
+        } catch (error) {
         next(error)
     }
 }

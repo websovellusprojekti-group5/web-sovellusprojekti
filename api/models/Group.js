@@ -352,6 +352,28 @@ export const decideJoinRequest = async (groupId, ownerId, requesterId, status) =
          RETURNING gm.user_id, gm.request_status`,
         [groupId, ownerId, requesterId, status]
     )
-
     return result.rows[0]
+}
+
+export const getGroupReviews = async (groupId) => {
+    const result = await pool.query(
+        `SELECT
+            r.id,
+            r.user_id,
+            u.username,
+            m.tmdb_id,
+            m.title,
+            r.rating,
+            r.comment,
+            r.created_at
+        FROM group_members gm
+        JOIN users u ON u.id = gm.user_id
+        JOIN reviews r ON r.user_id = gm.user_id
+        JOIN movies m ON m.id = r.movie_id
+        WHERE gm.group_id = $1
+            AND gm.request_status = 'accepted'
+        ORDER BY r.created_at DESC, r.id DESC`,
+        [groupId]
+    )
+    return result.rows
 }
