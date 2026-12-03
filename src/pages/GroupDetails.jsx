@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { api } from '../api'
 import './Groups.css'
 import GroupChat from '../components/Groupchat/GroupChat'
+import GroupReviews from '../components/Groups/GroupReviews'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -434,7 +435,9 @@ function GroupContent({ id }) {
                         )}
                     </section>
                 )}
-        </div>
+
+                <GroupReviews key={id} groupId={id} />
+                </div>
 
                 {
         activeView === 'chat' &&

@@ -1,6 +1,20 @@
 import express from 'express'
-import { postGroup, getGroups, getGroup, patchGroup, removeGroup, getMyGroups, getMembershipGroups, leaveGroup, postJoinRequest, deleteJoinRequest, getJoinRequests, patchJoinRequest } from '../controllers/GroupController.js'
+import { postGroup,
+        getGroups,
+        getGroup, 
+        patchGroup, 
+        removeGroup, 
+        getMyGroups, 
+        getMembershipGroups, 
+        leaveGroup, 
+        postJoinRequest, 
+        deleteJoinRequest, 
+        getJoinRequests, 
+        patchJoinRequest, 
+        removeMember, 
+        getMemberReviews } from '../controllers/GroupController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
+import { sendGroupMessage, getGroupChat } from '../controllers/GroupChatController.js'
 
 const router = express.Router()
 
@@ -16,7 +30,8 @@ router.post('/:id/join', requireAuth, postJoinRequest)
 router.delete('/:id/join', requireAuth, deleteJoinRequest)
 router.get('/:id/join-requests', requireAuth, getJoinRequests)
 router.patch('/:id/join-requests/:userId', requireAuth, patchJoinRequest)
-import { sendGroupMessage, getGroupChat } from '../controllers/GroupChatController.js'
 router.post('/:id/messages', requireAuth, sendGroupMessage)
 router.get('/:id/messages', requireAuth, getGroupChat)
+router.get('/:id/reviews', requireAuth, getMemberReviews)
+router.delete('/:id/members/:userId', requireAuth, removeMember)
 export default router
