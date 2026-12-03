@@ -1,4 +1,18 @@
-import { createGroup, getPublicGroups, getOneGroup, updateGroup, deleteGroup, getOwnedGroups, getUserGroups, leaveGroup as leaveGroupModel, createJoinRequest, cancelJoinRequest, getPendingJoinRequests, decideJoinRequest } from '../models/Group.js'
+import {
+    createGroup,
+    getPublicGroups,
+    getOneGroup,
+    updateGroup,
+    deleteGroup,
+    getOwnedGroups,
+    getUserGroups,
+    leaveGroup as leaveGroupModel,
+    createJoinRequest,
+    cancelJoinRequest,
+    getPendingJoinRequests,
+    decideJoinRequest,
+    removedGroupMember
+} from '../models/Group.js'
 
 export const postGroup = async (req, res, next) => {
     try {
@@ -382,6 +396,70 @@ export const leaveGroup = async (req, res, next) => {
                 : 'Poistuit ryhmästä.',
             groupDeleted: result.groupDeleted,
         })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const removeMember = async (req, res, next) => {
+    try {
+        const groupId = Number(req.params.id)
+        const memberId = Number(req.params.userId)
+
+        if (
+            !/^[1-9]\d*$/.test(req.params.id) ||
+            !/^[1-9]\d*$/.test(req.params.userId) ||
+            !Number.isSafeInteger(groupId) ||
+            !Number.isSafeInteger(memberId) ||
+            groupId > 2147483647 ||
+            memberId > 2147483647
+        ) {
+            return res.status(400).json({
+                message: 'Invalid group ID or user ID'
+            })
+        }
+
+        const group = await getOneGroup(groupId, req.user.id)
+
+        if (!group) {
+            return res.status(404).json({
+                message: 'Group not found'
+            })
+        }
+
+        if (!group.can_edit) {
+            return res.status(403).json({
+                message: 'Only group owners can remove members'
+            })
+        }
+
+        const member = group.members.find(member => member.id === memberId)
+
+        if (!member) {
+            return res.status(404).json({
+                message: 'Group member not found'
+            })
+        }
+
+        if (member.role === 'owner') {
+            return res.status(409).json({
+                message: 'Group owners cannot be removed'
+            })
+        }
+
+        const removedMember = await removedGroupMember(
+            groupId,
+            req.user.id,
+            memberId
+        )
+
+        if (!removedMember) {
+            return res.status(404).json({
+                message: 'Member not found or removal is no longer permitted'
+            })
+        }
+
+        return res.status(204).end()
     } catch (error) {
         next(error)
     }
