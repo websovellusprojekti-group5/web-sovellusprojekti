@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { api } from '../api'
 import './Groups.css'
+import GroupChat from '../components/Groupchat/GroupChat'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -19,6 +20,7 @@ function GroupContent({ id }) {
     const [joinRequested, setJoinRequested] = useState(false)
     const [joinRequests, setJoinRequests] = useState([])
     const [requestsError, setRequestsError] = useState('')
+    const [activeView, setActiveView] = useState('details')
 
     useEffect(() => {
         const controller = new AbortController()
@@ -265,10 +267,32 @@ function GroupContent({ id }) {
                         ))}
                     </ul>
                 )}
+                <nav className="group-view-buttons" aria-label="Ryhmän näkymä">
+                    <button
+                        type="button"
+                        aria-pressed={activeView === 'details'}
+                        disabled={busy}
+                        onClick={() => setActiveView('details')}
+                    >
+                        Ryhmän tiedot
+                    </button>
+
+                    {group.membership_status === 'accepted' && (
+                        <button
+                            type="button"
+                            aria-pressed={activeView === 'chat'}
+                            disabled={busy}
+                            onClick={() => setActiveView('chat')}
+                        >
+                            Chat
+                        </button>
+                    )}
+                </nav>
             </aside>
 
             <article className="group-editor">
                 <h1>{group.name}</h1>
+                <div hidden={activeView !== 'details'}>
                 <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
                 {group.is_public &&
                     !group.members.some(member => member.id === user.id) && (
@@ -410,8 +434,17 @@ function GroupContent({ id }) {
                         )}
                     </section>
                 )}
-            </article>
         </div>
+
+                {
+        activeView === 'chat' &&
+        group.membership_status === 'accepted' && (
+            <GroupChat groupId={id} />
+        )
+    }
+                   
+            </article >
+        </div >
     )
 }
 

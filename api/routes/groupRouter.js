@@ -16,4 +16,7 @@ router.post('/:id/join', requireAuth, postJoinRequest)
 router.delete('/:id/join', requireAuth, deleteJoinRequest)
 router.get('/:id/join-requests', requireAuth, getJoinRequests)
 router.patch('/:id/join-requests/:userId', requireAuth, patchJoinRequest)
+import { sendGroupMessage, getGroupChat } from '../controllers/GroupChatController.js'
+router.post('/:id/messages', requireAuth, sendGroupMessage)
+router.get('/:id/messages', requireAuth, getGroupChat)
 export default router
