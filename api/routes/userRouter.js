@@ -6,11 +6,14 @@ import {
     getUserLists,
     getUserReviews,
     deleteAccount,
-    postUserList
+    postUserList,
+    changeUsername,
+    changePassword
 } from '../controllers/UserController.js'
 
 const router = express.Router()
-
+router.patch('/me/username', requireAuth, changeUsername)
+router.patch('/me/password', requireAuth, changePassword)
 router.post('/me/lists', requireAuth, postUserList)
 
 router.get('/:userId', requireAuth, requireProfileAccess, getProfile)
