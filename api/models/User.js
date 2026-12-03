@@ -189,3 +189,39 @@ export const createListForUser = async (userId, name) => {
 
     return result.rows[0]
 }
+
+export const updateUsername = async (userId,username) => {
+    const result = await pool.query(
+        `UPDATE users
+        SET username = $1
+        WHERE id = $2
+        RETURNING id, username, email, created_at`,
+        [username, userId]
+    )
+    return result.rows[0]
+}
+
+export const findPasswordHashByUserId = async (userId) => {
+    const result = await pool.query(
+        `SELECT password_hash
+        FROM users
+        WHERE id = $1`,
+        [userId]
+    )
+    return result.rows[0]?.password_hash
+}
+
+export const updatePasswordHash = async (
+    userId,
+    currentHash,
+    newHash
+) => {
+    const result = await pool.query(
+        `UPDATE users
+        SET password_hash = $1
+        WHERE id = $2 AND password_hash = $3
+        RETURNING id`,
+        [newHash, userId, currentHash]
+    )
+    return result.rowCount > 0
+}

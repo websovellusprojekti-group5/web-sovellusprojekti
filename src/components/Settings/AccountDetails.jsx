@@ -1,20 +1,24 @@
-import {useAuth} from '../../auth/AuthProvider'
+import { useAuth } from '../../auth/AuthProvider'
+import './AccountDetails.css'
 
 export default function AccountDetails() {
-    const {user} = useAuth()
+    const { user } = useAuth()
 
-    if(!user) return null
-  return (
-    <section aria-labelledby="account-details-heading">
+    if (!user) return null
+    return (
+        <section aria-labelledby="account-details-heading">
             <h2 id="account-details-heading">Käyttäjätiedot</h2>
 
             <dl>
                 <dt>Käyttäjänimi</dt>
-                <dd>{user.username}</dd>
+                <dd className="account-details-username">
+                    <span>{user.username}</span>
+                    <button type="button">Vaihda Käyttäjänimi</button>
+                </dd>
 
                 <dt>Sähköposti</dt>
                 <dd>{user.email}</dd>
-                
+
                 <dt>Jäsenenä alkaen</dt>
                 <dd>
                     {user.created_at ? (
@@ -24,6 +28,6 @@ export default function AccountDetails() {
                     ) : 'Ei tiedossa'}
                 </dd>
             </dl>
-    </section>
-  )
+        </section>
+    )
 }
