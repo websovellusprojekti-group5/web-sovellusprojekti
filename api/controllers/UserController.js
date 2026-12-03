@@ -1,6 +1,7 @@
 import argon2 from 'argon2'
-import { findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser, updateUsername, findPasswordHashByUserId, updatePasswordHash
- } from "../models/User.js";
+import {
+    findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser, updateUsername, findPasswordHashByUserId, updatePasswordHash
+} from "../models/User.js";
 
 export const getProfile = async (req, res, next) => {
     try {
@@ -214,8 +215,15 @@ export const changePassword = async (req, res, next) => {
             })
         }
 
+        res.clearCookie('auth', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/'
+        })
+
         return res.status(200).json({
-            message: 'Salasana vaihdettu.'
+            message: 'Salasana vaihdettu. Kirjaudu uudelleen.'
         })
     } catch (error) {
         next(error)

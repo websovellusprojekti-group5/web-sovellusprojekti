@@ -45,8 +45,27 @@ async function deleteAccount() {
     await api('/users/me', { method: 'DELETE' })
     setUser(null)
 }
+async function changeUsername(username) {
+    const data = await api('/users/me/username', {
+        method: 'PATCH',
+        body: JSON.stringify({ username })
+    })
+
+    setUser(data.user)
+}
+
+async function changePassword(currentPassword, newPassword) {
+    await api('/users/me/password', {
+        method: 'PATCH',
+        body: JSON.stringify({
+            currentPassword,
+            newPassword
+        })
+    })
+    setUser(null)
+}
   return (
-    <authContext.Provider value={{ user, loading, login, logout, checkSession, deleteAccount }}>
+    <authContext.Provider value={{ user, loading, login, logout, checkSession, deleteAccount,changeUsername,changePassword }}>
       {children}
     </authContext.Provider>
   );

@@ -1,4 +1,5 @@
 import { useAuth } from '../../auth/AuthProvider'
+import ChangeUsername from './ChangeUsername'
 import './AccountDetails.css'
 
 export default function AccountDetails() {
@@ -13,7 +14,7 @@ export default function AccountDetails() {
                 <dt>Käyttäjänimi</dt>
                 <dd className="account-details-username">
                     <span>{user.username}</span>
-                    <button type="button">Vaihda Käyttäjänimi</button>
+                    <ChangeUsername />
                 </dd>
 
                 <dt>Sähköposti</dt>

@@ -29,7 +29,7 @@ export const createUser = async (username, email, passwordHash) => {
 }
 export const findUserByEmail = async (email) => {
     const result = await pool.query(
-        `SELECT id, username, email, password_hash, created_at
+        `SELECT id, username, email, password_hash, created_at, token_version
         FROM users
         WHERE email = $1`,
         [email]
@@ -38,7 +38,7 @@ export const findUserByEmail = async (email) => {
 }
 export const findUserById = async (id) => {
     const result = await pool.query(
-        `SELECT id, username, email, created_at
+        `SELECT id, username, email, created_at, token_version
         FROM users 
         WHERE id = $1`,
         [id]
@@ -218,7 +218,8 @@ export const updatePasswordHash = async (
 ) => {
     const result = await pool.query(
         `UPDATE users
-        SET password_hash = $1
+        SET password_hash = $1,
+            token_version = token_version +1
         WHERE id = $2 AND password_hash = $3
         RETURNING id`,
         [newHash, userId, currentHash]

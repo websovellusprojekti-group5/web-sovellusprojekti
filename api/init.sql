@@ -6,7 +6,8 @@ id serial primary key,
 username varchar(50) unique not null,
 email varchar(100) unique not null,
 password_hash varchar(200) not null,
-created_at timestamp not null default current_timestamp
+created_at timestamp not null default current_timestamp,
+token_version integer NOT NULL DEFAULT 0
 );
 
 create table movies (
