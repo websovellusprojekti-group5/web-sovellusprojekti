@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function MemberActions({ member, canManage }) {
+export default function MemberActions({ member, canManage, onRemove }) {
     const [open, setOpen] = useState(false)
 
     const canRemove = canManage && member.role !== 'owner'
@@ -15,7 +15,10 @@ export default function MemberActions({ member, canManage }) {
     {open && (
         <div>
             {canRemove ? (
-                <button type="button">
+                <button type="button" onClick={()=>{
+                    setOpen(false)
+                    onRemove(member)
+                }}>
                     Poista ryhmästä
                 </button>
             ) : (
