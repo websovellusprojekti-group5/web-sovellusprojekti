@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { api } from '../api'
 import './Groups.css'
+import MemberActions from '../components/MemberActions'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -255,7 +256,8 @@ function GroupContent({ id }) {
                     <ul className="group-members-list">
                         {group.members.map(member => (
                             <li key={member.id}>
-                                <span>{member.username}</span>
+                                <MemberActions member={member}
+                                canManage={group.can_edit} />
                                 <span>
                                     {member.role === 'owner'
                                         ? 'Omistaja'
