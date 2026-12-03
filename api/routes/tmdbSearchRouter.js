@@ -2,9 +2,15 @@ import express from 'express'
 
 const router = express.Router()
 
+const normalizeName = (name) => name
+  .normalize('NFKC')
+  .trim()
+  .replace(/\s+/g, ' ')
+  .toLocaleLowerCase()
+
 router.get('/', async (req, res, next) => {
   try {
-    const { query } = req.query
+    const { query, page = '1' } = req.query
 
     if (typeof query !== 'string' || !query.trim()) {
       return res.status(400).json({
@@ -12,55 +18,75 @@ router.get('/', async (req, res, next) => {
       })
     }
 
+    if (
+      typeof page !== 'string' ||
+      !/^[1-9]\d*$/.test(page) ||
+      Number(page) > 500
+    ) {
+      return res.status(400).json({
+        error: 'Invalid page'
+      })
+    }
+
+    const moviePage = Number(page)
+
     if (!process.env.TMDB_API_KEY) {
       return res.status(500).json({
         error: 'TMDB API key is not configured'
       })
     }
 
-    const movieUrl = new URL('https://api.themoviedb.org/3/search/movie')
-    movieUrl.searchParams.set('api_key', process.env.TMDB_API_KEY)
-    movieUrl.searchParams.set('query', query.trim())
+    const searchTypes = [
+      ['movies', 'movie'],
+      ['people', 'person'],
+      ['keywords', 'keyword']
+    ]
 
-    const keywordUrl = new URL('https://api.themoviedb.org/3/search/keyword')
-    keywordUrl.searchParams.set('api_key', process.env.TMDB_API_KEY)
-    keywordUrl.searchParams.set('query', query.trim())
+    const responses = await Promise.all(searchTypes.map(([key, type]) => {
+      const url = new URL(`https://api.themoviedb.org/3/search/${type}`)
+      url.searchParams.set('api_key', process.env.TMDB_API_KEY)
+      url.searchParams.set('query', query.trim())
+      if (key === 'movies') {
+        url.searchParams.set('page', String(moviePage))
+      }
+      return fetch(url)
+    }))
 
-    const personUrl = new URL('https://api.themoviedb.org/3/search/person')
-    personUrl.searchParams.set('api_key', process.env.TMDB_API_KEY)
-    personUrl.searchParams.set('query', query.trim())
-
-    const [movieResponse, keywordResponse, personResponse] = await Promise.all([
-      fetch(movieUrl),
-      fetch(keywordUrl),
-      fetch(personUrl)
-    ])
-
-    if (!movieResponse.ok || !keywordResponse.ok || !personResponse.ok) {
-      const failedResponse = [movieResponse, keywordResponse, personResponse]
-        .find((response) => !response.ok)
+    const failedResponse = responses.find((response) => !response.ok)
+    if (failedResponse) {
       return res.status(failedResponse.status).json({
         error: 'TMDB API request failed'
       })
     }
 
-    const [movieData, keywordData, personData] = await Promise.all([
-      movieResponse.json(),
-      keywordResponse.json(),
-      personResponse.json()
-    ])
+    const searchResults = await Promise.all(
+      responses.map((response) => response.json())
+    )
+
+    const [movieData, personData] = searchResults
     if (
-      !Array.isArray(movieData.results) ||
-      !Array.isArray(keywordData.results) ||
-      !Array.isArray(personData.results)
+      searchResults.some((data) => !Array.isArray(data.results)) ||
+      !Number.isInteger(movieData.page) ||
+      movieData.page < 1 ||
+      !Number.isInteger(movieData.total_pages) ||
+      movieData.total_pages < 0 ||
+      !Number.isInteger(movieData.total_results) ||
+      movieData.total_results < 0
     ) {
       throw new Error('Invalid TMDB search response')
     }
 
-    const actor = personData.results.find(({ id }) => Number.isInteger(id))
-    let actorMovies = []
-    if (actor) {
-      const creditsUrl = new URL(`https://api.themoviedb.org/3/person/${actor.id}/movie_credits`)
+    const matchedPerson = personData.results.find(
+      (person) => Number.isInteger(person.id) &&
+        typeof person.name === 'string' &&
+        normalizeName(person.name) === normalizeName(query)
+    )
+
+    let personFilmography = null
+    if (matchedPerson) {
+      const creditsUrl = new URL(
+        `https://api.themoviedb.org/3/person/${matchedPerson.id}/movie_credits`
+      )
       creditsUrl.searchParams.set('api_key', process.env.TMDB_API_KEY)
 
       const creditsResponse = await fetch(creditsUrl)
@@ -74,49 +100,32 @@ router.get('/', async (req, res, next) => {
       if (!Array.isArray(creditsData.cast)) {
         throw new Error('Invalid TMDB movie credits response')
       }
-      actorMovies = creditsData.cast
-    }
 
-    const keywordIds = keywordData.results
-      .map(({ id }) => id)
-      .filter(Number.isInteger)
-
-    let keywordMovies = []
-    if (keywordIds.length > 0) {
-      const discoverUrl = new URL('https://api.themoviedb.org/3/discover/movie')
-      discoverUrl.searchParams.set('api_key', process.env.TMDB_API_KEY)
-      discoverUrl.searchParams.set('with_keywords', keywordIds.join('|'))
-      discoverUrl.searchParams.set('language', 'fi-FI')
-
-      const discoverResponse = await fetch(discoverUrl)
-      if (!discoverResponse.ok) {
-        return res.status(discoverResponse.status).json({
-          error: 'TMDB API request failed'
-        })
-      }
-
-      const discoverData = await discoverResponse.json()
-      if (!Array.isArray(discoverData.results)) {
-        throw new Error('Invalid TMDB keyword search response')
-      }
-      keywordMovies = discoverData.results
-    }
-
-    const resultsById = new Map()
-    for (const movie of [...movieData.results, ...keywordMovies, ...actorMovies]) {
-      if (movie?.id != null && !resultsById.has(movie.id)) {
-        resultsById.set(movie.id, movie)
+      const searchedMovieIds = new Set(movieData.results.map(({ id }) => id))
+      personFilmography = {
+        person: {
+          id: matchedPerson.id,
+          name: matchedPerson.name
+        },
+        movies: creditsData.cast.filter(
+          (movie) => movie?.id != null && !searchedMovieIds.has(movie.id)
+        )
       }
     }
 
-    res.json({
-      page: 1,
-      results: [...resultsById.values()],
-      total_pages: 1,
-      total_results: resultsById.size
+    return res.json({
+      ...Object.fromEntries(
+        searchTypes.map(([key], index) => [key, searchResults[index].results])
+      ),
+      moviePagination: {
+        page: movieData.page,
+        totalPages: Math.min(movieData.total_pages, 500),
+        totalResults: movieData.total_results
+      },
+      personFilmography
     })
   } catch (error) {
-    next(error)
+    return next(error)
   }
 })
 
