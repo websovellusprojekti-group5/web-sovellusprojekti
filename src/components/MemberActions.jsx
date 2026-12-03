@@ -34,14 +34,17 @@ export default function MemberActions({ member, canManage, onRemove }) {
     }, [open])
 
   return (
-    <div ref={containerRef}>
-    <button ref={buttonRef} type="button" aria-expanded={open} 
+    <div ref={containerRef} className="member-actions">
+    <button ref={buttonRef} 
+    className="member-name"
+    type="button" 
+    aria-expanded={open} 
         onClick={()=> setOpen(previous => !previous)}>
         {member.username}
     </button>
 
     {open && (
-        <div>
+        <div className="member-actions-panel">
             {canRemove ? (
                 <button type="button" onClick={()=>{
                     setOpen(false)
