@@ -253,6 +253,13 @@ function GroupContent({ id }) {
                 method: 'DELETE'
             })
 
+            setGroup(current => ({
+                ...current,
+                members: current.members.filter(
+                    currentMember => currentMember.id !== member.id
+                )
+            }))
+
             setNotice(`Käyttäjä ${member.username} poistettiin ryhmästä.`)
         }   catch (error) {
             setError (error.message)
