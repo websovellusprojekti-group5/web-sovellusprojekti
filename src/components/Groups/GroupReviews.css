@@ -1,0 +1,34 @@
+.group-reviews {
+  margin-top: 32px;
+}
+
+.group-review-list {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+}
+
+.group-review-list article {
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+}
+
+.group-review-list h3 {
+  margin: 0 0 8px;
+}
+
+.group-review-stars {
+  color: #ffd166;
+  font-size: 1.5rem;
+}
+
+.group-review-list time {
+  font-size: 0.9rem;
+}
+
+.group-review-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
