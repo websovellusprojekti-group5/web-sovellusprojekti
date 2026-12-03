@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { api } from '../api'
 import './Groups.css'
+import GroupReviews from '../components/Groups/GroupReviews'
 import MemberActions from '../components/MemberActions'
 
 function GroupContent({ id }) {
@@ -412,6 +413,8 @@ function GroupContent({ id }) {
                         )}
                     </section>
                 )}
+
+                <GroupReviews key={id} groupId={id} />
             </article>
         </div>
     )

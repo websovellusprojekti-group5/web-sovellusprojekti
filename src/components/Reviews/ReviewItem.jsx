@@ -8,7 +8,7 @@ export default function ReviewItem({
     onDeleted,
 }) {
     const [editing, setEditing] = useState(false)
-    const [comment, setComment] = useState(review.comment)
+    const [comment, setComment] = useState(review.comment || '')
     const [rating, setRating] = useState(review.rating)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
@@ -63,7 +63,7 @@ export default function ReviewItem({
             <h3>{review.username}</h3>
 
             <p>
-                <span ClassName="review-display-stars" aria-hidden="true">
+                <span className="review-display-stars" aria-hidden="true">
                     {'★'.repeat(review.rating)}
                     {'☆'.repeat(5 - review.rating)}
                 </span>
@@ -135,7 +135,7 @@ export default function ReviewItem({
                   setComment(review.comment || '')
                   setRating(review.rating)
                   setError('')
-                  setEditing(true)
+                  setEditing(false)
                 }}
               >
                 Peruuta

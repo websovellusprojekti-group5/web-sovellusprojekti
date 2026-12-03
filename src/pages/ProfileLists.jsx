@@ -12,8 +12,12 @@ const [profile, setProfile] = useState(null)
 const [lists, setLists] = useState([])
 const [loading, setLoading] = useState(true)
 const [error,setError] = useState('')
+const [newListName, setNewListName] = useState('')
+const [creatingList, setCreatingList] = useState(false)
+const [createError, setCreateError] = useState('')
 
 const targetUserId = userId ?? user?.id
+const isOwnProfile = user && String(targetUserId) === String(user.id)
 
 useEffect(() => {
     if (authLoading || !user || !targetUserId) return
@@ -51,6 +55,28 @@ useEffect(() => {
     return () => controller.abort()
 }, [authLoading,user,targetUserId])
 
+async function handleCreateList(event) {
+    event.preventDefault()
+    setCreateError('')
+    setCreatingList(true)
+
+    try {
+        const data = await api('/users/me/lists', {
+            method: 'POST',
+            body: JSON.stringify({ name: newListName.trim() })
+        })
+        setLists(currentLists => [
+            { ...data.list, movies: [] },
+            ...currentLists
+        ])
+        setNewListName('')
+    } catch (error) {
+        setCreateError(error.message || 'Listan luominen epäonnistui.')
+    } finally {
+        setCreatingList(false)
+    }
+}
+
 if (authLoading) return <p>Ladataan...</p>
 if (!user) return <p>Kirjaudu sisään nähdäksesi listat.</p>
 if (loading) return <p>Ladataan listoja...</p>
@@ -62,6 +88,29 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
         <div className="profile-page">
             <section>
                 <h1>Käyttäjän {profile.username} listat</h1>
+
+                {isOwnProfile && (
+                    <form className="list-create-form" onSubmit={handleCreateList}>
+                        <label htmlFor="new-list-name">Uuden listan nimi</label>
+                        <div>
+                            <input
+                                id="new-list-name"
+                                type="text"
+                                value={newListName}
+                                onChange={event => setNewListName(event.target.value)}
+                                maxLength={100}
+                                required
+                            />
+                            <button
+                                type="submit"
+                                disabled={creatingList || !newListName.trim()}
+                            >
+                                {creatingList ? 'Luodaan…' : 'Luo lista'}
+                            </button>
+                        </div>
+                        {createError && <p role="alert">{createError}</p>}
+                    </form>
+                )}
 
                 {lists.length === 0 ? (
                     <p>Ei vielä listoja.</p>
