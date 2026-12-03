@@ -82,6 +82,8 @@ export default function Search() {
   }, [query, moviePage])
 
   const selectedResults = results[selectedCategory]
+  const movieResultCount = results.moviePagination.totalResults +
+    (results.personFilmography?.movies.length || 0)
   const hasMovieResults = results.movies.length > 0 ||
     (results.personFilmography?.movies.length || 0) > 0
   const hasSelectedResults = selectedCategory === 'movies'
@@ -114,7 +116,7 @@ export default function Search() {
                 onClick={() => setSelectedCategory(key)}
               >
                 {label} ({key === 'movies'
-                  ? results.moviePagination.totalResults
+                  ? movieResultCount
                   : results[key].length})
               </button>
             ))}
