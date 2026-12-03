@@ -1,13 +1,41 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+
 
 export default function MemberActions({ member, canManage, onRemove }) {
     const [open, setOpen] = useState(false)
-
+    const containerRef = useRef(null)
+    const buttonRef = useRef(null)
     const canRemove = canManage && member.role !== 'owner'
 
+    useEffect(()=> {
+        if (!open) return
+
+        function handlePointerDown(event) {
+            if(!containerRef.current?.contains(event.target)) {
+                setOpen(false)
+            }
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Escape') {
+                setOpen(false)
+                buttonRef.current?.focus()
+            }
+        }
+
+        document.addEventListener('pointerdown', handlePointerDown)
+        document.addEventListener('keydown', handleKeyDown)
+
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown)
+            document.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [open])
+
   return (
-    <div>
-    <button type="button" aria-expanded={open} 
+    <div ref={containerRef}>
+    <button ref={buttonRef} type="button" aria-expanded={open} 
         onClick={()=> setOpen(previous => !previous)}>
         {member.username}
     </button>
