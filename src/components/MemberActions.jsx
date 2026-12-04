@@ -7,6 +7,7 @@ export default function MemberActions({ member, canManage, onRemove }) {
     const containerRef = useRef(null)
     const buttonRef = useRef(null)
     const canRemove = canManage && member.role !== 'owner'
+    const canPromote = canManage && member.role !== 'owner'
 
     useEffect(()=> {
         if (!open) return
@@ -45,14 +46,24 @@ export default function MemberActions({ member, canManage, onRemove }) {
 
     {open && (
         <div className="member-actions-panel">
-            {canRemove ? (
+            {canRemove && (
                 <button type="button" onClick={()=>{
                     setOpen(false)
                     onRemove(member)
                 }}>
                     Poista ryhmästä
                 </button>
-            ) : (
+            )}
+
+            {canPromote && (
+                <button type="button" onClick={()=>{
+                    console.log('Omistajuuden saava jäsen', member.id)
+                }}>
+                    Anna omistajaoikeudet
+                </button>
+            )}
+
+            {!canRemove && !canPromote && (
                 <p>Ei toimintoja.</p>
             )}
         </div>
