@@ -310,7 +310,7 @@ function GroupContent({ id }) {
                         disabled={busy}
                         onClick={() => setActiveView('details')}
                     >
-                        Ryhmän tiedot
+                        Ryhmän etusivu
                     </button>
 
                     {group.membership_status === 'accepted' && (

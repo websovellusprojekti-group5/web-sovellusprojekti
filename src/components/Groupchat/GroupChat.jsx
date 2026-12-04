@@ -138,6 +138,9 @@ export default function GroupChat({ groupId }) {
 
                             <time dateTime={message.sent_time}>
                                 {new Date(message.sent_time).toLocaleTimeString('fi-FI', {
+                                    day: 'numeric',
+                                    month: 'numeric',
+                                    year: 'numeric',
                                     hour: '2-digit',
                                     minute: '2-digit'
                                 })}
