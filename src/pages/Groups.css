@@ -83,3 +83,56 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
+
+.member-actions {
+    position: relative;
+    min-width: 0;
+}
+
+main .member-name {
+    padding: 4px 0;
+    background: transparent;
+    color: var(--app-link);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+main .member-name:hover:not(:disabled) {
+    background: transparent;
+    color: var(--app-link-hover);
+    text-decoration: underline;
+    box-shadow: none;
+}
+
+.member-actions-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 10;
+    width: 180px;
+    padding: 8px;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-surface);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 25%);
+}
+
+main .member-actions-panel button {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px;
+    background: transparent;
+    color: var(--app-danger);
+    text-align: left;
+}
+
+main .member-actions-panel button:hover:not(:disabled) {
+    background: var(--app-surface-hover);
+    box-shadow: none;
+}
+
+.member-actions-panel p {
+    margin: 0;
+    padding: 8px;
+    color: var(--app-muted);
+}

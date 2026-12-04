@@ -5,6 +5,7 @@ import { api } from '../api'
 import './Groups.css'
 import GroupChat from '../components/Groupchat/GroupChat'
 import GroupReviews from '../components/Groups/GroupReviews'
+import MemberActions from '../components/MemberActions'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -237,6 +238,38 @@ function GroupContent({ id }) {
         }
     }
 
+    async function handleRemoveMember(member) {
+        if (busy) return
+        const confirmed = window.confirm(
+            `Haluatko poistaa käyttäjän ${member.username} ryhmästä?`
+        )
+
+        if (!confirmed) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/members/${member.id}`, {
+                method: 'DELETE'
+            })
+
+            setGroup(current => ({
+                ...current,
+                members: current.members.filter(
+                    currentMember => currentMember.id !== member.id
+                )
+            }))
+
+            setNotice(`Käyttäjä ${member.username} poistettiin ryhmästä.`)
+        }   catch (error) {
+            setError (error.message)
+        }   finally {
+            setBusy(false)
+        }
+    }
+
     if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
     }
@@ -258,7 +291,9 @@ function GroupContent({ id }) {
                     <ul className="group-members-list">
                         {group.members.map(member => (
                             <li key={member.id}>
-                                <span>{member.username}</span>
+                                <MemberActions member={member}
+                                canManage={group.can_edit}
+                                onRemove={handleRemoveMember} />
                                 <span>
                                     {member.role === 'owner'
                                         ? 'Omistaja'
