@@ -12,7 +12,8 @@ import { postGroup,
         getJoinRequests, 
         patchJoinRequest, 
         removeMember, 
-        getMemberReviews } from '../controllers/GroupController.js'
+        getMemberReviews,
+        promoteMember } from '../controllers/GroupController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 
 const router = express.Router()
@@ -30,5 +31,6 @@ router.delete('/:id/join', requireAuth, deleteJoinRequest)
 router.get('/:id/join-requests', requireAuth, getJoinRequests)
 router.patch('/:id/join-requests/:userId', requireAuth, patchJoinRequest)
 router.get('/:id/reviews', requireAuth, getMemberReviews)
+router.patch('/:id/members/:userId/role', requireAuth, promoteMember)
 router.delete('/:id/members/:userId', requireAuth, removeMember)
 export default router
