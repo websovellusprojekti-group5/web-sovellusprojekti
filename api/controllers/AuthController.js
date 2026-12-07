@@ -22,7 +22,7 @@ export const register = async (req, res) => {
             message: 'Käyttäjänimi, sähköposti ja salasana ovat pakollisia'
         })
     }
-    const cleanUsername = username.trim().toLowerCase()
+    const cleanUsername = username.trim()
     const cleanEmail = email.trim().toLowerCase()
 
     if (cleanUsername.length < 3 || cleanUsername.length > 50) {

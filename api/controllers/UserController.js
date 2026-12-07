@@ -114,8 +114,7 @@ export const changeUsername = async (req, res, next) => {
         })
     }
 
-    // Samat säännöt kuin rekisteröitymisessä.
-    const cleanUsername = username.trim().toLowerCase()
+    const cleanUsername = username.trim()
 
     if (cleanUsername.length < 3 || cleanUsername.length > 50) {
         return res.status(400).json({
