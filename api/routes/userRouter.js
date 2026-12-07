@@ -2,6 +2,7 @@ import express from 'express'
 import {requireAuth} from '../middleware/requireAuth.js'
 import {requireProfileAccess} from '../middleware/requireProfileAccess.js'
 import {
+    deleteUserList,
     getProfile,
     getUserLists,
     getUserReviews,
@@ -11,6 +12,7 @@ import {
 const router = express.Router()
 
 router.post('/me/lists', requireAuth, postUserList)
+router.delete('/me/lists/:listId', requireAuth, deleteUserList)
 
 router.get('/:userId', requireAuth, requireProfileAccess, getProfile)
 

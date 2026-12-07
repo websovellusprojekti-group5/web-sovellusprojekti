@@ -237,6 +237,34 @@
     color: #fda4af;
 }
 
+.list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.list-header h2 {
+    margin: 0;
+}
+
+.list-delete-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid #be123c;
+    border-radius: 8px;
+    background: #9f1239;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-delete-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .profile-review,
 .profile-page > section > article {
     padding: 24px;

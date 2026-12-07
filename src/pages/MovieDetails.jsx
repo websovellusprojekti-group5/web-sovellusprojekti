@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import axios from "axios";
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './MovieDetails.css'
 import MovieReviews from '../components/Reviews/MovieReviews'

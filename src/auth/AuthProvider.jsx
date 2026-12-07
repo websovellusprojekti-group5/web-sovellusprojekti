@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
-
-const authContext = createContext(null)
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -43,12 +42,8 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <authContext.Provider value={{ user, loading, login, logout, checkSession }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, checkSession }}>
       {children}
-    </authContext.Provider>
+    </AuthContext.Provider>
   );
-}
-
-export function useAuth() { 
-  return useContext(authContext); 
 }

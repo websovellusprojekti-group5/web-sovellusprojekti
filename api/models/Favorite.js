@@ -1,6 +1,6 @@
 import { pool } from './db.js'
 
-const favoriteListName = 'Suosikit'
+export const favoriteListName = 'Suosikit'
 const favoriteLockNamespace = 18473
 
 async function ensureFavoriteList(client, userId) {

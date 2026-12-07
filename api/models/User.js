@@ -1,5 +1,5 @@
 import { pool } from './db.js'
-import { ensureFavoriteListForUser } from './Favorite.js'
+import { ensureFavoriteListForUser, favoriteListName } from './Favorite.js'
 
 export const createUser = async (username, email, passwordHash) => {
     const client = await pool.connect()
@@ -14,8 +14,8 @@ export const createUser = async (username, email, passwordHash) => {
         )
         await client.query(
             `INSERT INTO lists (user_id, name, is_public)
-            VALUES ($1, 'Suosikit', true)`,
-            [result.rows[0].id]
+            VALUES ($1, $2, true)`,
+            [result.rows[0].id, favoriteListName]
         )
         await client.query('COMMIT')
 
@@ -111,4 +111,17 @@ export const createListForUser = async (userId, name) => {
     )
 
     return result.rows[0]
+}
+
+export const deleteListForUser = async (userId, listId) => {
+    const result = await pool.query(
+        `DELETE FROM lists
+         WHERE id = $1
+           AND user_id = $2
+           AND name <> $3
+         RETURNING id`,
+        [listId, userId, favoriteListName]
+    )
+
+    return result.rowCount > 0
 }

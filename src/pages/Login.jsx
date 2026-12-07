@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import {useAuth } from '../auth/AuthProvider'
+import {useAuth } from '../auth/useAuth'
 import {Navigate, useNavigate, Link } from 'react-router'
 import './Login.css'
 

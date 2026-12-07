@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import { Link } from 'react-router'
 import ProfileHeader from '../components/Profile/ProfileHeader'
