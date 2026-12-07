@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 
 
-export default function MemberActions({ member, canManage, onRemove }) {
+export default function MemberActions({ member, canManage, onPromote, onRemove }) {
     const [open, setOpen] = useState(false)
     const containerRef = useRef(null)
     const buttonRef = useRef(null)
@@ -57,7 +57,8 @@ export default function MemberActions({ member, canManage, onRemove }) {
 
             {canPromote && (
                 <button type="button" onClick={()=>{
-                    console.log('Omistajuuden saava jäsen', member.id)
+                    setOpen(false)
+                    onPromote(member)
                 }}>
                     Anna omistajaoikeudet
                 </button>

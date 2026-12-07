@@ -270,6 +270,16 @@ function GroupContent({ id }) {
         }
     }
 
+    function handlePromoteMember(member) {
+        const confirmed = window.confirm(
+            `Haluatko antaa käyttäjälle ${member.username} omistajaoikeudet?`
+        )
+
+        if (!confirmed) return
+        
+        console.log('Omistajuuden saava jäsen:', member.id)
+    }
+
     if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
     }
@@ -293,6 +303,7 @@ function GroupContent({ id }) {
                             <li key={member.id}>
                                 <MemberActions member={member}
                                 canManage={group.can_edit}
+                                onPromote={handlePromoteMember}
                                 onRemove={handleRemoveMember} />
                                 <span>
                                     {member.role === 'owner'
