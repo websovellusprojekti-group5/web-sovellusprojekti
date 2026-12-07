@@ -61,6 +61,7 @@ export const findReviewsByUserId = async (userId) => {
         r.rating,
         r.comment,
         r.created_at,
+        r.user_id,
         m.id AS movie_id,
         m.tmdb_id,
         m.title,

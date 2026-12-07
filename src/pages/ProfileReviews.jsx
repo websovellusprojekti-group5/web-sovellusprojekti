@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { api } from '../api'
 import './Profile.css'
+import ReviewItem from '../components/Reviews/ReviewItem'
+import '../components/Reviews/MovieReviews.css'
 
 export default function ProfileReviews() {
     const { userId } = useParams()
@@ -52,40 +54,53 @@ export default function ProfileReviews() {
         return () => controller.abort()
     }, [authLoading, user, targetUserId])
 
+    function handleUpdated(updatedReview) {
+        setReviews(previous  =>
+            previous.map(review =>
+                review.id === updatedReview.id ?
+                    { ...review, ...updatedReview } :
+                    review
+            )
+        )
+    }
+        
+    function handleDeleted(reviewId) {
+    setReviews(previous =>
+        previous.filter(review => review.id !== reviewId)
+    )
+}
+        
+
     if (authLoading) return <p>Ladataan...</p>
     if (!user) return <p>Kirjaudu sisään nähdäksesi arvostelut.</p>
     if (loading) return <p>Ladataan arvosteluja...</p>
     if (error) return <p role="alert">{error}</p>
     if (!profile) return <p>Profiilia ei löytynyt.</p>
 
-    return (
-        <div className="profile-page">
-            <section>
-                <h1>Käyttäjän {profile.username} arvostelut</h1>
+return (
+    <div className="profile-page">
+        <section>
+            <h1>Käyttäjän {profile.username} arvostelut</h1>
 
-                {reviews.length === 0 ? (
-                    <p>Ei vielä arvosteluja.</p>
-                ) : (
-                    reviews.map(review => (
-                        <article key={review.id}>
-                            {review.poster_path && (
-                                <img
-                                    src={`https://image.tmdb.org/t/p/w185${review.poster_path}`}
-                                    alt={`Elokuvan ${review.title} juliste`}
-                                    width={92}
-                                    loading="lazy"
-                                />
-                            )}
-                            <h2>{review.title}</h2>
-                            <p>Arvosana: {review.rating} / 5</p>
-                            {review.comment && <p>{review.comment}</p>}
-                            <time dateTime={review.created_at}>
-                                {new Date(review.created_at).toLocaleString('fi-FI')}
-                            </time>
-                        </article>
-                    ))
-                )}
-            </section>
-        </div>
-    )
+            {reviews.length === 0 ? (
+                <p>Ei vielä arvosteluja.</p>
+            ) : (
+                <ul className="profile-review-list">
+                    {reviews.map(review => (
+                        <ReviewItem
+                            key={review.id}
+                            review={{
+                                ...review,
+                                username: profile.username,
+                            }}
+                            user={user}
+                            onUpdated={handleUpdated}
+                            onDeleted={handleDeleted}
+                        />
+                    ))}
+                </ul>
+            )}
+        </section>
+    </div>
+)
 }
