@@ -1,0 +1,104 @@
+.Settings-page {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+
+.Settings-page .settings-header h1 {
+  margin-bottom: 8px;
+}
+
+.Settings-page .settings-header p,
+.Settings-page .settings-description {
+  color: var(--app-muted);
+}
+
+.Settings-page .settings-header p {
+  margin: 0;
+}
+
+.Settings-page .settings-card {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.Settings-page .settings-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.Settings-page form {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 16px;
+}
+
+.Settings-page .account-details-username > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.Settings-page fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.Settings-page legend {
+  margin-bottom: 16px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.Settings-page label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.Settings-page fieldset > button {
+  margin: 0 8px 8px 0;
+}
+
+.Settings-page button[type="button"] {
+  background: transparent;
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+
+.Settings-page button[type="button"]:hover:not(:disabled) {
+  background: var(--app-surface-hover);
+  box-shadow: none;
+}
+
+.Settings-page [role="alert"],
+.Settings-page [role="status"] {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+}
+
+.Settings-page .settings-danger button {
+  border-color: var(--app-danger);
+  color: var(--app-danger);
+}
+
+.Settings-page .settings-danger button:hover:not(:disabled) {
+  background: var(--app-danger);
+  color: var(--app-bg);
+}
+
+@media (max-width: 600px) {
+  .Settings-page {
+    gap: 16px;
+  }
+
+  .Settings-page .settings-card {
+    padding: 20px;
+  }
+}
