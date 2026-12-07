@@ -270,14 +270,32 @@ function GroupContent({ id }) {
         }
     }
 
-    function handlePromoteMember(member) {
+    async function handlePromoteMember(member) {
+        if (busy) return
+
         const confirmed = window.confirm(
             `Haluatko antaa käyttäjälle ${member.username} omistajaoikeudet?`
         )
 
         if (!confirmed) return
         
-        console.log('Omistajuuden saava jäsen:', member.id)
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/members/${member.id}/role`, {
+                method: 'PATCH'
+            })
+
+            setNotice(
+                `Käyttäjälle ${member.username} annettiin omistajaoikeudet.`
+            )
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
     }
 
     if (loading) {
