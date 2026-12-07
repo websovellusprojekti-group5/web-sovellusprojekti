@@ -6,7 +6,8 @@ id serial primary key,
 username varchar(50) unique not null,
 email varchar(100) unique not null,
 password_hash varchar(200) not null,
-created_at timestamp not null default current_timestamp
+created_at timestamp not null default current_timestamp,
+token_version integer NOT NULL DEFAULT 0
 );
 
 create table movies (
@@ -42,7 +43,9 @@ role varchar(20) not null default 'member'
     check (role in ('owner', 'member')),
 request_status varchar(20) not null default 'pending'
     check (request_status in ('pending', 'accepted', 'rejected')),
+joined_at timestamp,
 primary key (group_id, user_id)
+
 );
 
 create table lists (
