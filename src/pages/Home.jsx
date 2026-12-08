@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
 import Moviecard from "../components/Moviecard/Moviecard"
+import "./Home.css"
 
 export default function Home() {
      const [movies, setMovies] = useState([])
@@ -36,7 +37,15 @@ export default function Home() {
                {loading && <p role="status">Ladataan elokuvia…</p>}
                {error && <p role="alert">{error}</p>}
                {!loading && !error && movies.length === 0 && <p>Elokuva ei löytynyt.</p>}
-               <div className="movie-grid">
+               
+               <div
+               
+                    className="movie-row"
+                    id="trending-movies"
+                    role="region"
+                    aria-label="Viikon trendaavat elokuvat"
+                    tabIndex={0}
+               >
                     {movies.map((movie) => (
                          <Moviecard key={movie.id} movie={movie} />
                     ))}

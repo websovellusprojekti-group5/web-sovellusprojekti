@@ -358,6 +358,15 @@ function GroupContent({ id }) {
                         Ryhmän etusivu
                     </button>
 
+                    <button
+                        type="button"
+                        aria-pressed={activeView === 'reviews'}
+                        disabled={busy}
+                        onClick={() => setActiveView('reviews')}
+                    >
+                        Arvostelut
+                    </button>
+
                     {group.membership_status === 'accepted' && (
                         <button
                             type="button"
@@ -517,8 +526,10 @@ function GroupContent({ id }) {
                         </section>
                     )}
 
-                    <GroupReviews key={id} groupId={id} />
                 </div>
+                {activeView === 'reviews' && (
+                    <GroupReviews key={id} groupId={id} />
+                )}
 
                 {
                     activeView === 'chat' &&
