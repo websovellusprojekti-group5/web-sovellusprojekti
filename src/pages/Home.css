@@ -1,0 +1,27 @@
+.movie-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 220px;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 12px 6px 24px;
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--app-primary) var(--app-surface);
+}
+
+.movie-row > .movie-card-link {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.movie-row:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .movie-row {
+    grid-auto-columns: 160px;
+    gap: 14px;
+  }
+}

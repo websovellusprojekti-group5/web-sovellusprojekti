@@ -180,3 +180,22 @@ main .member-actions-panel button:hover:not(:disabled) {
     margin-top: 0;
     padding-top: 0;
 }
+
+.group-view-buttons {
+    gap: 8px;
+}
+
+.group-view-buttons button {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    min-height: 40px;
+}
+
+.group-view-buttons .group-actions {
+    gap: 8px;
+}
+
+.owned-groups-page {
+    margin-top: 0;
+    padding-top: 0;
+}
