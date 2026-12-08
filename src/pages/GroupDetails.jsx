@@ -270,6 +270,43 @@ function GroupContent({ id }) {
         }
     }
 
+    async function handlePromoteMember(member) {
+        if (busy) return
+
+        const confirmed = window.confirm(
+            `Haluatko antaa käyttäjälle ${member.username} omistajaoikeudet?`
+        )
+
+        if (!confirmed) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/members/${member.id}/role`, {
+                method: 'PATCH'
+            })
+
+            setGroup(current => ({
+                ...current,
+                members: current.members.map(currentMember =>
+                    currentMember.id === member.id
+                        ? { ...currentMember, role: 'owner' }
+                        : currentMember
+                )
+            }))
+
+            setNotice(
+                `Käyttäjälle ${member.username} annettiin omistajaoikeudet.`
+            )
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
+
     if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
     }
@@ -291,9 +328,13 @@ function GroupContent({ id }) {
                     <ul className="group-members-list">
                         {group.members.map(member => (
                             <li key={member.id}>
-                                <MemberActions member={member}
+                                <MemberActions
+                                    member={member}
                                     canManage={group.can_edit}
-                                    onRemove={handleRemoveMember} />
+                                    onPromote={handlePromoteMember}
+                                    onRemove={handleRemoveMember}
+                                    disabled={busy}
+                                />
                                 <span>
                                     {member.role === 'owner'
                                         ? 'Omistaja'
@@ -335,6 +376,7 @@ function GroupContent({ id }) {
                                     setActiveView('details')
                                     startEditing()
                                 }}
+                                disabled={busy}
                             >
                                 Muokkaa
                             </button>

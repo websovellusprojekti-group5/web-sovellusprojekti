@@ -403,3 +403,24 @@ export const removedGroupMember = async (groupId, ownerId, memberId) => {
     return result.rows[0]
 
 }
+
+export const grantGroupOwnership = async (groupId, ownerId, memberId) => {
+    const result = await pool.query(
+        `UPDATE group_members AS member
+         SET role = 'owner'
+         WHERE member.group_id = $1
+            AND member.user_id = $3
+            AND member.role = 'member'
+            AND member.request_status = 'accepted'
+            AND EXISTS (
+                SELECT 1
+                FROM group_members AS owner
+                WHERE owner.group_id = member.group_id
+                    AND owner.user_id = $2
+                    AND owner.role = 'owner'
+                    AND owner.request_status = 'accepted')
+            RETURNING member.group_id, member.user_id, member.role`,
+            [groupId, ownerId, memberId]
+    )
+    return result.rows[0]
+}
