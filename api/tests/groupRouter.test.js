@@ -37,7 +37,7 @@ describe('POST /api/groups', () => {
         })
 
         expect(response.status).toBe(401)
-        expect(response.body.message).toBe('Kirjautuminen vaaditaan')
+        expect(response.body.message).toBe('Kirjautuminen vaaditaan.')
         expect(createGroup).not.toHaveBeenCalled()
     })
 
@@ -47,13 +47,14 @@ describe('POST /api/groups', () => {
         const user = {
             id: 7,
             username: 'testuser',
-            email: 'test@test.com'
+            email: 'test@test.com',
+            token_version: 0
         }
 
         findUserById.mockResolvedValue(user)
 
         const token = jwt.sign(
-            { sub: String(user.id)},
+            { sub: String(user.id), tokenVersion: user.token_version },
             process.env.JWT_SECRET,
             {
                 algorithm: 'HS256',
