@@ -263,9 +263,9 @@ function GroupContent({ id }) {
             }))
 
             setNotice(`Käyttäjä ${member.username} poistettiin ryhmästä.`)
-        }   catch (error) {
-            setError (error.message)
-        }   finally {
+        } catch (error) {
+            setError(error.message)
+        } finally {
             setBusy(false)
         }
     }
@@ -278,7 +278,7 @@ function GroupContent({ id }) {
         )
 
         if (!confirmed) return
-        
+
         setBusy(true)
         setError('')
         setNotice('')
@@ -290,9 +290,9 @@ function GroupContent({ id }) {
 
             setGroup(current => ({
                 ...current,
-                members: current.members.map(currentMember => 
+                members: current.members.map(currentMember =>
                     currentMember.id === member.id
-                        ? { ...currentMember, role: 'owner '}
+                        ? { ...currentMember, role: 'owner' }
                         : currentMember
                 )
             }))
@@ -328,11 +328,13 @@ function GroupContent({ id }) {
                     <ul className="group-members-list">
                         {group.members.map(member => (
                             <li key={member.id}>
-                                <MemberActions member={member}
-                                canManage={group.can_edit}
-                                onPromote={handlePromoteMember}
-                                onRemove={handleRemoveMember} 
-                                disabled={busy} />
+                                <MemberActions
+                                    member={member}
+                                    canManage={group.can_edit}
+                                    onPromote={handlePromoteMember}
+                                    onRemove={handleRemoveMember}
+                                    disabled={busy}
+                                />
                                 <span>
                                     {member.role === 'owner'
                                         ? 'Omistaja'
@@ -342,6 +344,10 @@ function GroupContent({ id }) {
                         ))}
                     </ul>
                 )}
+
+            </aside>
+
+            <article className="group-editor">
                 <nav className="group-view-buttons" aria-label="Ryhmän näkymä">
                     <button
                         type="button"
@@ -362,164 +368,165 @@ function GroupContent({ id }) {
                             Chat
                         </button>
                     )}
-                </nav>
-            </aside>
-
-            <article className="group-editor">
-                <h1>{group.name}</h1>
-                <div hidden={activeView !== 'details'}>
-                <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
-                {group.is_public &&
-                    !group.members.some(member => member.id === user.id) && (
+                    {group.can_edit && (
                         <div className="group-actions">
-                            <button
-                                type="button"
-                                onClick={handleJoinRequest}
-                                disabled={busy || joinRequested}
-                            >
-                                {joinRequested
-                                    ? 'Pyyntö lähetetty'
-                                    : 'Lähetä liittymispyyntö'}
-                            </button>
-
-                            {joinRequested && (
-                                <button
-                                    type="button"
-                                    onClick={handleCancelJoinRequest}
-                                    disabled={busy}
-                                >
-                                    Peruuta liittymispyyntö
-                                </button>
-                            )}
-                        </div>
-                    )}
-
-                {editing ? (
-                    <form onSubmit={handleSave}>
-                        <label>
-                            Ryhmän nimi
-                            <input
-                                value={name}
-                                onChange={event => setName(event.target.value)}
-                                maxLength={50}
-                                required
-                                disabled={busy}
-                            />
-                        </label>
-
-                        <label>
-                            Kuvaus
-                            <textarea
-                                value={description}
-                                onChange={event =>
-                                    setDescription(event.target.value)
-                                }
-                                rows={4}
-                                disabled={busy}
-                            />
-                        </label>
-
-                        <div className="group-actions">
-                            <button type="submit" disabled={busy}>
-                                Tallenna
-                            </button>
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setEditing(false)
-                                    setError('')
+                                    setActiveView('details')
+                                    startEditing()
                                 }}
                                 disabled={busy}
                             >
-                                Peruuta
+                                Muokkaa
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                disabled={busy}
+                            >
+                                Poista ryhmä
                             </button>
                         </div>
-                    </form>
-                ) : (
-                    <>
-                        <p className="group-description">
-                            {group.description || 'Ei kuvausta.'}
-                        </p>
-
-                        {group.can_edit && (
+                    )}
+                    {group.is_member && (
+                        <button
+                            type="button"
+                            onClick={handleLeave}
+                            disabled={busy}
+                        >
+                            Poistu ryhmästä
+                        </button>
+                    )}
+                </nav>
+                <h1>{group.name}</h1>
+                <div hidden={activeView !== 'details'}>
+                    <p>{group.is_public ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
+                    {group.is_public &&
+                        !group.members.some(member => member.id === user.id) && (
                             <div className="group-actions">
                                 <button
                                     type="button"
-                                    onClick={startEditing}
-                                    disabled={busy}
+                                    onClick={handleJoinRequest}
+                                    disabled={busy || joinRequested}
                                 >
-                                    Muokkaa
+                                    {joinRequested
+                                        ? 'Pyyntö lähetetty'
+                                        : 'Lähetä liittymispyyntö'}
+                                </button>
+
+                                {joinRequested && (
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelJoinRequest}
+                                        disabled={busy}
+                                    >
+                                        Peruuta liittymispyyntö
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                    {editing ? (
+                        <form onSubmit={handleSave}>
+                            <label>
+                                Ryhmän nimi
+                                <input
+                                    value={name}
+                                    onChange={event => setName(event.target.value)}
+                                    maxLength={50}
+                                    required
+                                    disabled={busy}
+                                />
+                            </label>
+
+                            <label>
+                                Kuvaus
+                                <textarea
+                                    value={description}
+                                    onChange={event =>
+                                        setDescription(event.target.value)
+                                    }
+                                    rows={4}
+                                    disabled={busy}
+                                />
+                            </label>
+
+                            <div className="group-actions">
+                                <button type="submit" disabled={busy}>
+                                    Tallenna
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={handleDelete}
+                                    onClick={() => {
+                                        setEditing(false)
+                                        setError('')
+                                    }}
                                     disabled={busy}
                                 >
-                                    Poista ryhmä
+                                    Peruuta
                                 </button>
                             </div>
-                        )}
-                        {group.is_member && (
-                            <button
-                                type="button"
-                                onClick={handleLeave}
-                                disabled={busy}
-                            >
-                                Poistu ryhmästä
-                            </button>
-                        )}
-                    </>
-                )}
+                        </form>
+                    ) : (
+                        <>
+                            <p className="group-description">
+                                {group.description || 'Ei kuvausta.'}
+                            </p>
 
-                {busy && <p role="status">Käsitellään…</p>}
-                {error && <p role="alert">{error}</p>}
-                {notice && <p role="status">{notice}</p>}
-                {group.can_edit && (
-                    <section>
-                        <h2>Liittymispyynnöt</h2>
 
-                        {requestsError ? (
-                            <p role="alert">{requestsError}</p>
-                        ) : joinRequests.length === 0 ? (
-                            <p>Ei odottavia liittymispyyntöjä.</p>
-                        ) : (
-                            <ul>
-                                {joinRequests.map(request => (
-                                    <li key={request.id}>
-                                        <span>{request.username}</span>
+                        </>
+                    )}
 
-                                        <button
-                                            type="button"
-                                            disabled={busy}
-                                            onClick={() => handleJoinDecision(request, 'accepted')}
-                                        >
-                                            Hyväksy
-                                        </button>
+                    {busy && <p role="status">Käsitellään…</p>}
+                    {error && <p role="alert">{error}</p>}
+                    {notice && <p role="status">{notice}</p>}
+                    {group.can_edit && (
+                        <section>
+                            <h2>Liittymispyynnöt</h2>
 
-                                        <button
-                                            type="button"
-                                            disabled={busy}
-                                            onClick={() => handleJoinDecision(request, 'rejected')}
-                                        >
-                                            Hylkää
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-                )}
+                            {requestsError ? (
+                                <p role="alert">{requestsError}</p>
+                            ) : joinRequests.length === 0 ? (
+                                <p>Ei odottavia liittymispyyntöjä.</p>
+                            ) : (
+                                <ul>
+                                    {joinRequests.map(request => (
+                                        <li key={request.id}>
+                                            <span>{request.username}</span>
 
-                <GroupReviews key={id} groupId={id} />
+                                            <button
+                                                type="button"
+                                                disabled={busy}
+                                                onClick={() => handleJoinDecision(request, 'accepted')}
+                                            >
+                                                Hyväksy
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                disabled={busy}
+                                                onClick={() => handleJoinDecision(request, 'rejected')}
+                                            >
+                                                Hylkää
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    )}
+
+                    <GroupReviews key={id} groupId={id} />
                 </div>
 
                 {
-        activeView === 'chat' &&
-        group.membership_status === 'accepted' && (
-            <GroupChat groupId={id} />
-        )
-    }
-                   
+                    activeView === 'chat' &&
+                    group.membership_status === 'accepted' && (
+                        <GroupChat groupId={id} />
+                    )
+                }
+
             </article >
         </div >
     )
