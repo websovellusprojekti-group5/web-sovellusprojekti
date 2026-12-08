@@ -136,3 +136,43 @@ main .member-actions-panel button:hover:not(:disabled) {
     padding: 8px;
     color: var(--app-muted);
 }
+
+.group-view-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.group-view-buttons button {
+    border-radius: 10px 10px 0 0;
+}
+
+.group-view-buttons button[aria-pressed="true"],
+.group-view-buttons button[aria-pressed="true"]:hover {
+    background: var(--app-surface);
+    color: var(--app-text);
+    border-color: var(--app-border);
+    box-shadow: none;
+}
+.group-view-buttons .group-actions {
+    margin: 0;
+    gap: 10px;
+}
+.group-details-page {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.group-details-page .group-layout {
+    margin-top: 16px;
+}
+
+.group-details-page .group-view-buttons {
+    margin-top: 0;
+}
+.public-groups-page {
+    margin-top: 0;
+    padding-top: 0;
+}
