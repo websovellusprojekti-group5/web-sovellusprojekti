@@ -36,7 +36,7 @@ export default function PublicGroups() {
   )
 
   return (
-    <section className="groups-page">
+    <section className="groups-page public-groups-page">
       <h1>Julkiset ryhmät</h1>
       <label htmlFor="group-search">Hae julkisia ryhmiä</label>
       <input

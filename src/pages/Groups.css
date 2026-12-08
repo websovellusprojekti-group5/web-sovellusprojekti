@@ -122,8 +122,12 @@ main .member-actions-panel button {
     justify-content: flex-start;
     padding: 10px;
     background: transparent;
-    color: var(--app-danger);
+    color: var(--app-text);
     text-align: left;
+}
+
+main .member-actions-panel .member-action-danger {
+    color: var(--app-danger);
 }
 
 main .member-actions-panel button:hover:not(:disabled) {
@@ -135,4 +139,63 @@ main .member-actions-panel button:hover:not(:disabled) {
     margin: 0;
     padding: 8px;
     color: var(--app-muted);
+}
+
+.group-view-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.group-view-buttons button {
+    border-radius: 10px 10px 0 0;
+}
+
+.group-view-buttons button[aria-pressed="true"],
+.group-view-buttons button[aria-pressed="true"]:hover {
+    background: var(--app-surface);
+    color: var(--app-text);
+    border-color: var(--app-border);
+    box-shadow: none;
+}
+.group-view-buttons .group-actions {
+    margin: 0;
+    gap: 10px;
+}
+.group-details-page {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.group-details-page .group-layout {
+    margin-top: 16px;
+}
+
+.group-details-page .group-view-buttons {
+    margin-top: 0;
+}
+.public-groups-page {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.group-view-buttons {
+    gap: 8px;
+}
+
+.group-view-buttons button {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    min-height: 40px;
+}
+
+.group-view-buttons .group-actions {
+    gap: 8px;
+}
+
+.owned-groups-page {
+    margin-top: 0;
+    padding-top: 0;
 }

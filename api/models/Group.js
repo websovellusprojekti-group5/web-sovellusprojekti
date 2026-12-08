@@ -21,8 +21,8 @@ export const createGroup = async ({
         const group = result.rows[0]
 
         await client.query(
-            `INSERT INTO group_members (group_id, user_id, role, request_status)
-            VALUES ($1, $2, $3, $4)`,
+            `INSERT INTO group_members (group_id, user_id, role, request_status, joined_at)
+            VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)`,
             [group.id, userId, 'owner', 'accepted']
         )
 
@@ -337,7 +337,11 @@ export const decideJoinRequest = async (groupId, ownerId, requesterId, status) =
 
     const result = await pool.query(
         `UPDATE group_members gm
-         SET request_status = $4
+         SET request_status = $4,
+            joined_at = CASE
+            WHEN $4::varchar = 'accepted' THEN CURRENT_TIMESTAMP
+            ELSE NULL
+         END
          WHERE gm.group_id = $1
            AND gm.user_id = $3
            AND gm.request_status = 'pending'
@@ -398,4 +402,25 @@ export const removedGroupMember = async (groupId, ownerId, memberId) => {
 
     return result.rows[0]
 
+}
+
+export const grantGroupOwnership = async (groupId, ownerId, memberId) => {
+    const result = await pool.query(
+        `UPDATE group_members AS member
+         SET role = 'owner'
+         WHERE member.group_id = $1
+            AND member.user_id = $3
+            AND member.role = 'member'
+            AND member.request_status = 'accepted'
+            AND EXISTS (
+                SELECT 1
+                FROM group_members AS owner
+                WHERE owner.group_id = member.group_id
+                    AND owner.user_id = $2
+                    AND owner.role = 'owner'
+                    AND owner.request_status = 'accepted')
+            RETURNING member.group_id, member.user_id, member.role`,
+            [groupId, ownerId, memberId]
+    )
+    return result.rows[0]
 }
