@@ -288,6 +288,15 @@ function GroupContent({ id }) {
                 method: 'PATCH'
             })
 
+            setGroup(current => ({
+                ...current,
+                members: current.members.map(currentMember => 
+                    currentMember.id === member.id
+                        ? { ...currentMember, role: 'owner '}
+                        : currentMember
+                )
+            }))
+
             setNotice(
                 `Käyttäjälle ${member.username} annettiin omistajaoikeudet.`
             )
@@ -322,7 +331,8 @@ function GroupContent({ id }) {
                                 <MemberActions member={member}
                                 canManage={group.can_edit}
                                 onPromote={handlePromoteMember}
-                                onRemove={handleRemoveMember} />
+                                onRemove={handleRemoveMember} 
+                                disabled={busy} />
                                 <span>
                                     {member.role === 'owner'
                                         ? 'Omistaja'

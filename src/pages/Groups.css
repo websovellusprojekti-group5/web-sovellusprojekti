@@ -122,8 +122,12 @@ main .member-actions-panel button {
     justify-content: flex-start;
     padding: 10px;
     background: transparent;
-    color: var(--app-danger);
+    color: var(--app-text);
     text-align: left;
+}
+
+main .member-actions-panel .member-action-danger {
+    color: var(--app-danger);
 }
 
 main .member-actions-panel button:hover:not(:disabled) {

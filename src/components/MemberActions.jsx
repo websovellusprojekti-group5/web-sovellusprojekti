@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 
 
-export default function MemberActions({ member, canManage, onPromote, onRemove }) {
+export default function MemberActions({ member, canManage, onPromote, onRemove, disabled }) {
     const [open, setOpen] = useState(false)
     const containerRef = useRef(null)
     const buttonRef = useRef(null)
@@ -40,27 +40,33 @@ export default function MemberActions({ member, canManage, onPromote, onRemove }
     className="member-name"
     type="button" 
     aria-expanded={open} 
+    disabled={disabled}
         onClick={()=> setOpen(previous => !previous)}>
         {member.username}
     </button>
 
     {open && (
         <div className="member-actions-panel">
-            {canRemove && (
-                <button type="button" onClick={()=>{
-                    setOpen(false)
-                    onRemove(member)
-                }}>
-                    Poista ryhmästä
-                </button>
-            )}
-
             {canPromote && (
-                <button type="button" onClick={()=>{
+                <button type="button" 
+                disabled={disabled}
+                 onClick={()=>{
                     setOpen(false)
                     onPromote(member)
                 }}>
                     Anna omistajaoikeudet
+                </button>
+            )}
+
+            {canRemove && (
+                <button type="button"
+                 className="member-action-danger"
+                  disabled={disabled} 
+                  onClick={()=>{
+                    setOpen(false)
+                    onRemove(member)
+                }}>
+                    Poista ryhmästä
                 </button>
             )}
 
