@@ -230,7 +230,7 @@ function GroupContent({ id }) {
                 method: 'DELETE',
             })
 
-            navigate('/profile', { replace: true })
+            navigate('/groups', { replace: true })
         } catch (error) {
             setError(error.message)
         } finally {
