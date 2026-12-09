@@ -147,6 +147,15 @@
   line-height: 1.5;
 }
 
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) > .group-threads-label {
+  margin: 24px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
 .group-details-page div:has(> .group-chat) > section:not(.group-chat) form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -234,6 +243,35 @@
   border-color: var(--app-primary);
   background: var(--app-surface-hover);
   box-shadow: none;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) li .discussion-movie-result {
+  gap: 8px;
+  padding: 8px;
+  font-size: 0.8rem;
+}
+
+.discussion-movie-poster {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--app-bg);
+}
+
+.discussion-movie-no-poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  color: var(--app-muted);
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.discussion-movie-title {
+  min-width: 0;
 }
 
 @media (max-width: 850px) {

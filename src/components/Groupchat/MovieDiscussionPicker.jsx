@@ -66,13 +66,30 @@ export default function MovieDiscussionPicker({
                     {movies.map(movie => (
                         <li key={movie.id}>
                             <button
+                                className="discussion-movie-result"
                                 type="button"
                                 disabled={disabled}
                                 onClick={() => onSelectMovie(movie)}
                             >
-                                {movie.title}
-                                {movie.release_date &&
-                                    ` (${movie.release_date.slice(0, 4)})`}
+                                {movie.poster_path ? (
+                                    <img
+                                        className="discussion-movie-poster"
+                                        src={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}
+                                        alt=""
+                                        loading="lazy"
+                                        width="36"
+                                        height="54"
+                                    />
+                                ) : (
+                                    <span className="discussion-movie-poster discussion-movie-no-poster">
+                                        Ei julistetta
+                                    </span>
+                                )}
+                                <span className="discussion-movie-title">
+                                    {movie.title}
+                                    {movie.release_date &&
+                                        ` (${movie.release_date.slice(0, 4)})`}
+                                </span>
                             </button>
                         </li>
                     ))}

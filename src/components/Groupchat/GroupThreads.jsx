@@ -81,15 +81,16 @@ export default function GroupThreads({ groupId, onSelectThread }) {
             {creating && <p role="status">Avataan keskustelua…</p>}
 
             <button type="button" onClick={() => onSelectThread(null)}>
-                yleinen keskustelu
+                Yleinen keskustelu
             </button>
+            <h3 className="group-threads-label">Elokuvakohtaiset keskustelut</h3>
             {loading && <p role="status">Ladataan keskusteluja...</p>}
             {error && <p role="alert">{error}</p>}
 
             {!loading && !error && threads.length === 0 && (
                 <p>Ei vielä elokuvakeskusteluja.</p>
             )}
-            <ul>
+            <ul aria-label="Elokuvakohtaiset keskustelut">
                 {threads.map(thread => (
                     <li key={thread.id}>
                         <button
