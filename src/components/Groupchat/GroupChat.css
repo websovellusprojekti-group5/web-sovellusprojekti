@@ -1,18 +1,36 @@
 .group-chat {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--app-border);
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: var(--app-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 10%);
   min-width: 0;
+}
+
+.group-chat > h2 {
+  margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--app-border);
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+}
+
+.group-chat > p {
+  color: var(--app-muted);
+  font-size: 0.9rem;
 }
 
 .group-chat .chat-messages {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: clamp(400px, 50dvh, 520px);
+  height: clamp(360px, 52dvh, 600px);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border) transparent;
   margin: 0 0 16px;
-  padding: 18px;
+  padding: 20px;
   list-style: none;
   border: 1px solid var(--app-border);
   border-radius: 14px;
@@ -23,11 +41,12 @@
   align-self: flex-start;
   flex-shrink: 0;
   max-width: 82%;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 14px 14px 14px 4px;
   background: var(--app-surface-hover);
   color: var(--app-text);
   overflow-wrap: anywhere;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 6%);
 }
 
 .chat-message-own {
@@ -63,6 +82,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
   align-items: end;
+  padding-top: 8px;
 }
 
 .chat-compose label,
@@ -70,8 +90,13 @@
   grid-column: 1 / -1;
 }
 
+.group-chat .chat-compose label {
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}
+
 .group-chat .chat-compose textarea {
-  min-height: 48px;
+  min-height: 80px;
   max-height: 160px;
 }
 
@@ -79,7 +104,158 @@
   min-height: 48px;
 }
 
+/* The existing wrapper contains the conversation list and the chat. */
+.group-details-page div:has(> .group-chat) {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.group-details-page div:has(> .group-chat) > .group-chat {
+  margin-top: 0;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--app-surface), var(--app-navbar));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 10%);
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) > h2 {
+  margin: 0 0 20px;
+  font-size: 1.4rem;
+}
+
+/* Movie selection inside the conversation list. */
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) > section {
+  min-width: 0;
+  padding: 16px;
+  margin-bottom: 22px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-bg);
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) h3 {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) form label {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) input {
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--app-surface);
+  font-size: 0.85rem;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) form button {
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) p {
+  margin: 12px 0;
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) p[role="alert"] {
+  color: var(--app-danger);
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) > button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--app-primary);
+  background: var(--app-bg);
+  color: var(--app-primary-hover);
+  text-align: left;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) > button:hover {
+  background: var(--app-surface-hover);
+  box-shadow: none;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 4px;
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border) transparent;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) ul:empty {
+  display: none;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) li {
+  min-width: 0;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) li button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.group-details-page div:has(> .group-chat) > section:not(.group-chat) li button:hover:not(:disabled) {
+  border-color: var(--app-primary);
+  background: var(--app-surface-hover);
+  box-shadow: none;
+}
+
+@media (max-width: 850px) {
+  .group-details-page div:has(> .group-chat) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .group-details-page div:has(> .group-chat) > section:not(.group-chat) > ul {
+    max-height: 220px;
+  }
+}
+
 @media (max-width: 600px) {
+  .group-chat {
+    padding: 16px;
+  }
+
+  .group-details-page div:has(> .group-chat) > section:not(.group-chat) {
+    padding: 16px;
+  }
+
   .group-chat .chat-messages {
     padding: 12px;
   }
