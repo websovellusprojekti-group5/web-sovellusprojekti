@@ -17,6 +17,8 @@ const [creatingList, setCreatingList] = useState(false)
 const [createError, setCreateError] = useState('')
 const [deletingListId, setDeletingListId] = useState(null)
 const [deleteError, setDeleteError] = useState('')
+const [removingMovieKey, setRemovingMovieKey] = useState(null)
+const [removeMovieError, setRemoveMovieError] = useState('')
 
 const targetUserId = userId ?? user?.id
 const isOwnProfile = user && String(targetUserId) === String(user.id)
@@ -102,6 +104,37 @@ async function handleDeleteList(list) {
     }
 }
 
+async function handleRemoveMovie(list, movie) {
+    const removalKey = `${list.id}:${movie.tmdb_id}`
+    setRemovingMovieKey(removalKey)
+    setRemoveMovieError('')
+
+    try {
+        const result = await api(`/movies/${movie.tmdb_id}/lists/${list.id}`, {
+            method: 'DELETE'
+        })
+        setLists(currentLists =>
+            currentLists.map(currentList =>
+                currentList.id === list.id
+                    ? {
+                        ...currentList,
+                        movies: currentList.movies.filter(
+                            currentMovie => currentMovie.tmdb_id !== movie.tmdb_id
+                        )
+                    }
+                    : currentList
+            )
+        )
+        if (!result.removed) {
+            setRemoveMovieError('Elokuva oli jo poistettu listalta.')
+        }
+    } catch (error) {
+        setRemoveMovieError(error.message || 'Elokuvan poistaminen listalta epäonnistui.')
+    } finally {
+        setRemovingMovieKey(null)
+    }
+}
+
 if (authLoading) return <p>Ladataan...</p>
 if (!user) return <p>Kirjaudu sisään nähdäksesi listat.</p>
 if (loading) return <p>Ladataan listoja...</p>
@@ -137,6 +170,7 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                             {createError && <p role="alert">{createError}</p>}
                         </form>
                         {deleteError && <p role="alert">{deleteError}</p>}
+                        {removeMovieError && <p role="alert">{removeMovieError}</p>}
                     </>
                 )}
 
@@ -167,6 +201,20 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                                             <Link to={`/movies/${movie.tmdb_id}`}>
                                                 {movie.title}
                                             </Link>
+                                            {isOwnProfile && (
+                                                <button
+                                                    type="button"
+                                                    className="list-movie-remove-button"
+                                                    aria-label={`Poista ${movie.title} listalta ${list.name}`}
+                                                    title="Poista elokuva listalta"
+                                                    onClick={() => handleRemoveMovie(list, movie)}
+                                                    disabled={removingMovieKey !== null}
+                                                >
+                                                    {removingMovieKey === `${list.id}:${movie.tmdb_id}`
+                                                        ? '…'
+                                                        : '×'}
+                                                </button>
+                                            )}
                                             {movie.release_date && (
                                                 <span> ({movie.release_date.slice(0, 4)})</span>
                                             )}

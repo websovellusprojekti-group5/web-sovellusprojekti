@@ -225,6 +225,27 @@
     cursor: not-allowed;
 }
 
+.list-movie-remove-button {
+    margin-left: 6px;
+    padding: 1px 5px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--app-danger);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.list-movie-remove-button:hover {
+    background: rgb(190 18 60 / 12%);
+}
+
+.list-movie-remove-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .profile-review,
 .profile-page > section > article {
     padding: 24px;
