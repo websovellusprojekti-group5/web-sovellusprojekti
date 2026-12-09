@@ -1,6 +1,6 @@
 ﻿import { useParams } from 'react-router'
 import { useEffect, useState } from 'react'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './Profile.css'
 

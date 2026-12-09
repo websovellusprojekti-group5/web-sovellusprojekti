@@ -26,6 +26,53 @@
   margin: 4px 0 0;
 }
 
+.movie-list-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.movie-list-controls select {
+  flex: 1;
+  min-width: 0;
+}
+
+.movie-details .movie-list-create-button {
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.movie-details .movie-list-create-button:hover:not(:disabled) {
+  border-color: var(--app-primary);
+}
+
+.movie-list-create-form {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+  margin-top: 12px;
+}
+
+.movie-list-create-form > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.movie-details .movie-list-create-form button[type="button"] {
+  border-color: var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
 @media (max-width: 640px) {
   .movie-details-content {
     flex-direction: column;

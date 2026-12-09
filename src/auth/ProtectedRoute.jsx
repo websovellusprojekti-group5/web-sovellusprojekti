@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useAuth } from './AuthProvider'
+import { useAuth } from './useAuth'
 
 export default function ProtectedRoute() {
   const { user, loading, checkSession } = useAuth()

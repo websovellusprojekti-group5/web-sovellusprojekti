@@ -1,6 +1,6 @@
 import argon2 from 'argon2'
 import {
-    findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser, updateUsername, findPasswordHashByUserId, updatePasswordHash
+    findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser, deleteListForUser, updateUsername, findPasswordHashByUserId, updatePasswordHash
 } from "../models/User.js";
 
 export const getProfile = async (req, res, next) => {
@@ -57,6 +57,30 @@ export const postUserList = async (req, res, next) => {
         const list = await createListForUser(req.user.id, name.trim())
 
         return res.status(201).json({ list })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const deleteUserList = async (req, res, next) => {
+    const listId = Number(req.params.listId)
+
+    if (!Number.isSafeInteger(listId) || listId < 1) {
+        return res.status(400).json({
+            message: 'Virheellinen listan tunniste.'
+        })
+    }
+
+    try {
+        const deleted = await deleteListForUser(req.user.id, listId)
+
+        if (!deleted) {
+            return res.status(404).json({
+                message: 'Listaa ei löytynyt.'
+            })
+        }
+
+        return res.status(204).end()
     } catch (error) {
         next(error)
     }

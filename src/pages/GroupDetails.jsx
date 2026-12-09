@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './Groups.css'
 import GroupChat from '../components/Groupchat/GroupChat'
@@ -272,6 +272,43 @@ function GroupContent({ id }) {
         }
     }
 
+    async function handlePromoteMember(member) {
+        if (busy) return
+
+        const confirmed = window.confirm(
+            `Haluatko antaa käyttäjälle ${member.username} omistajaoikeudet?`
+        )
+
+        if (!confirmed) return
+
+        setBusy(true)
+        setError('')
+        setNotice('')
+
+        try {
+            await api(`/groups/${id}/members/${member.id}/role`, {
+                method: 'PATCH'
+            })
+
+            setGroup(current => ({
+                ...current,
+                members: current.members.map(currentMember =>
+                    currentMember.id === member.id
+                        ? { ...currentMember, role: 'owner' }
+                        : currentMember
+                )
+            }))
+
+            setNotice(
+                `Käyttäjälle ${member.username} annettiin omistajaoikeudet.`
+            )
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setBusy(false)
+        }
+    }
+
     if (loading) {
         return <p role="status">Ladataan ryhmää…</p>
     }
@@ -293,9 +330,13 @@ function GroupContent({ id }) {
                     <ul className="group-members-list">
                         {group.members.map(member => (
                             <li key={member.id}>
-                                <MemberActions member={member}
+                                <MemberActions
+                                    member={member}
                                     canManage={group.can_edit}
-                                    onRemove={handleRemoveMember} />
+                                    onPromote={handlePromoteMember}
+                                    onRemove={handleRemoveMember}
+                                    disabled={busy}
+                                />
                                 <span>
                                     {member.role === 'owner'
                                         ? 'Omistaja'
@@ -319,6 +360,15 @@ function GroupContent({ id }) {
                         Ryhmän etusivu
                     </button>
 
+                    <button
+                        type="button"
+                        aria-pressed={activeView === 'reviews'}
+                        disabled={busy}
+                        onClick={() => setActiveView('reviews')}
+                    >
+                        Arvostelut
+                    </button>
+
                     {group.membership_status === 'accepted' && (
                         <button
                             type="button"
@@ -337,6 +387,7 @@ function GroupContent({ id }) {
                                     setActiveView('details')
                                     startEditing()
                                 }}
+                                disabled={busy}
                             >
                                 Muokkaa
                             </button>
@@ -477,8 +528,10 @@ function GroupContent({ id }) {
                         </section>
                     )}
 
-                    <GroupReviews key={id} groupId={id} />
                 </div>
+                {activeView === 'reviews' && (
+                    <GroupReviews key={id} groupId={id} />
+                )}
 
                 {
                     activeView === 'chat' &&

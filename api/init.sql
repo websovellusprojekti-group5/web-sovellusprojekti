@@ -10,6 +10,9 @@ created_at timestamp not null default current_timestamp,
 token_version integer NOT NULL DEFAULT 0
 );
 
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 0;
+
 create table movies (
 id serial primary key,
 tmdb_id int unique not null,
@@ -47,6 +50,9 @@ joined_at timestamp,
 primary key (group_id, user_id)
 
 );
+
+ALTER TABLE group_members
+ADD COLUMN IF NOT EXISTS joined_at timestamp;
 
 create table lists (
 id serial primary key,
