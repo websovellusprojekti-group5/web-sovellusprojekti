@@ -5,7 +5,7 @@ import movieRouter from './movieRouter.js'
 
 const router = express.Router()
 
-async function fetchTmdb(path, params = {}) {
+export async function fetchTmdb(path, params = {}) {
   if (!process.env.TMDB_API_KEY) {
     const error = new Error('TMDB API key is not configured')
     error.status = 500
