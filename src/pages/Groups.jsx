@@ -73,7 +73,7 @@ export default function Groups() {
     }
 
     return (
-        <section className="groups-page">
+        <section className="groups-page owned-groups-page">
             <h1>Omat ryhmät</h1>
 
             {user ? (

@@ -7,7 +7,7 @@ import ProfileNav from '../components/Profile/ProfileNav'
 import './Profile.css'
 
 export default function Profile() {
-    const { user, loading } = useAuth()
+    const { user, loading} = useAuth()
     const userId = user?.id
 
     const [reviews, setReviews] = useState([])
