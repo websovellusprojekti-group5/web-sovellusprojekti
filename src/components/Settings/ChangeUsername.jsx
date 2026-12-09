@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../../auth/AuthProvider'
+import { useAuth } from '../../auth/useAuth'
 
 export default function ChangeUsername() {
     const { user, changeUsername } = useAuth()

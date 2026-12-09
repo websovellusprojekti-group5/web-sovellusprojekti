@@ -46,6 +46,7 @@ if (!data.overview?.trim()) {
       data.overview = englishData.overview
     }
   } catch {
+    // The Finnish overview is kept when the English fallback request fails.
   }
 }
 

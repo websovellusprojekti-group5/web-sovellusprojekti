@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './Groups.css'
 import GroupChat from '../components/Groupchat/GroupChat'
@@ -358,6 +358,15 @@ function GroupContent({ id }) {
                         Ryhmän etusivu
                     </button>
 
+                    <button
+                        type="button"
+                        aria-pressed={activeView === 'reviews'}
+                        disabled={busy}
+                        onClick={() => setActiveView('reviews')}
+                    >
+                        Arvostelut
+                    </button>
+
                     {group.membership_status === 'accepted' && (
                         <button
                             type="button"
@@ -517,8 +526,10 @@ function GroupContent({ id }) {
                         </section>
                     )}
 
-                    <GroupReviews key={id} groupId={id} />
                 </div>
+                {activeView === 'reviews' && (
+                    <GroupReviews key={id} groupId={id} />
+                )}
 
                 {
                     activeView === 'chat' &&

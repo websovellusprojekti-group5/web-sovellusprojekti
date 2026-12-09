@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
-import {useAuth} from '../auth/AuthProvider'
+import {useAuth} from '../auth/useAuth'
 import {api} from '../api'
 import './Profile.css'
 
@@ -15,6 +15,10 @@ const [error,setError] = useState('')
 const [newListName, setNewListName] = useState('')
 const [creatingList, setCreatingList] = useState(false)
 const [createError, setCreateError] = useState('')
+const [deletingListId, setDeletingListId] = useState(null)
+const [deleteError, setDeleteError] = useState('')
+const [removingMovieKey, setRemovingMovieKey] = useState(null)
+const [removeMovieError, setRemoveMovieError] = useState('')
 
 const targetUserId = userId ?? user?.id
 const isOwnProfile = user && String(targetUserId) === String(user.id)
@@ -77,6 +81,60 @@ async function handleCreateList(event) {
     }
 }
 
+async function handleDeleteList(list) {
+    if (list.name === 'Suosikit') {
+        setDeleteError('Suosikit on erityislista, eikä sitä voi poistaa.')
+        return
+    }
+
+    if (!window.confirm(`Poistetaanko lista "${list.name}"?`)) return
+
+    setDeleteError('')
+    setDeletingListId(list.id)
+
+    try {
+        await api(`/users/me/lists/${list.id}`, { method: 'DELETE' })
+        setLists(currentLists =>
+            currentLists.filter(currentList => currentList.id !== list.id)
+        )
+    } catch (error) {
+        setDeleteError(error.message || 'Listan poistaminen epäonnistui.')
+    } finally {
+        setDeletingListId(null)
+    }
+}
+
+async function handleRemoveMovie(list, movie) {
+    const removalKey = `${list.id}:${movie.tmdb_id}`
+    setRemovingMovieKey(removalKey)
+    setRemoveMovieError('')
+
+    try {
+        const result = await api(`/movies/${movie.tmdb_id}/lists/${list.id}`, {
+            method: 'DELETE'
+        })
+        setLists(currentLists =>
+            currentLists.map(currentList =>
+                currentList.id === list.id
+                    ? {
+                        ...currentList,
+                        movies: currentList.movies.filter(
+                            currentMovie => currentMovie.tmdb_id !== movie.tmdb_id
+                        )
+                    }
+                    : currentList
+            )
+        )
+        if (!result.removed) {
+            setRemoveMovieError('Elokuva oli jo poistettu listalta.')
+        }
+    } catch (error) {
+        setRemoveMovieError(error.message || 'Elokuvan poistaminen listalta epäonnistui.')
+    } finally {
+        setRemovingMovieKey(null)
+    }
+}
+
 if (authLoading) return <p>Ladataan...</p>
 if (!user) return <p>Kirjaudu sisään nähdäksesi listat.</p>
 if (loading) return <p>Ladataan listoja...</p>
@@ -90,26 +148,30 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                 <h1>Käyttäjän {profile.username} listat</h1>
 
                 {isOwnProfile && (
-                    <form className="list-create-form" onSubmit={handleCreateList}>
-                        <label htmlFor="new-list-name">Uuden listan nimi</label>
-                        <div>
-                            <input
-                                id="new-list-name"
-                                type="text"
-                                value={newListName}
-                                onChange={event => setNewListName(event.target.value)}
-                                maxLength={100}
-                                required
-                            />
-                            <button
-                                type="submit"
-                                disabled={creatingList || !newListName.trim()}
-                            >
-                                {creatingList ? 'Luodaan…' : 'Luo lista'}
-                            </button>
-                        </div>
-                        {createError && <p role="alert">{createError}</p>}
-                    </form>
+                    <>
+                        <form className="list-create-form" onSubmit={handleCreateList}>
+                            <label htmlFor="new-list-name">Uuden listan nimi</label>
+                            <div>
+                                <input
+                                    id="new-list-name"
+                                    type="text"
+                                    value={newListName}
+                                    onChange={event => setNewListName(event.target.value)}
+                                    maxLength={100}
+                                    required
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={creatingList || !newListName.trim()}
+                                >
+                                    {creatingList ? 'Luodaan…' : 'Luo lista'}
+                                </button>
+                            </div>
+                            {createError && <p role="alert">{createError}</p>}
+                        </form>
+                        {deleteError && <p role="alert">{deleteError}</p>}
+                        {removeMovieError && <p role="alert">{removeMovieError}</p>}
+                    </>
                 )}
 
                 {lists.length === 0 ? (
@@ -117,7 +179,19 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                 ) : (
                     lists.map(list => (
                         <article key={list.id}>
-                            <h2>{list.name}</h2>
+                            <div className="list-header">
+                                <h2>{list.name}</h2>
+                                {isOwnProfile && list.name !== 'Suosikit' && (
+                                    <button
+                                        type="button"
+                                        className="list-delete-button"
+                                        onClick={() => handleDeleteList(list)}
+                                        disabled={deletingListId === list.id}
+                                    >
+                                        {deletingListId === list.id ? 'Poistetaan…' : 'Poista lista'}
+                                    </button>
+                                )}
+                            </div>
                             {list.movies.length === 0 ? (
                                 <p>Lista on vielä tyhjä.</p>
                             ) : (
@@ -127,6 +201,20 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                                             <Link to={`/movies/${movie.tmdb_id}`}>
                                                 {movie.title}
                                             </Link>
+                                            {isOwnProfile && (
+                                                <button
+                                                    type="button"
+                                                    className="list-movie-remove-button"
+                                                    aria-label={`Poista ${movie.title} listalta ${list.name}`}
+                                                    title="Poista elokuva listalta"
+                                                    onClick={() => handleRemoveMovie(list, movie)}
+                                                    disabled={removingMovieKey !== null}
+                                                >
+                                                    {removingMovieKey === `${list.id}:${movie.tmdb_id}`
+                                                        ? '…'
+                                                        : '×'}
+                                                </button>
+                                            )}
                                             {movie.release_date && (
                                                 <span> ({movie.release_date.slice(0, 4)})</span>
                                             )}

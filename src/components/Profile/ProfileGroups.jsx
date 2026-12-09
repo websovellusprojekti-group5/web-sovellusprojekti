@@ -18,7 +18,7 @@ export default function ProfileGroups() {
                 if (!controller.signal.aborted) {
                     setGroups(data.groups)
                 }
-            } catch (error) {
+            } catch {
                 if (controller.signal.aborted) return
                 setError('Ryhmien hakeminen epäonnistui.')
             } finally {

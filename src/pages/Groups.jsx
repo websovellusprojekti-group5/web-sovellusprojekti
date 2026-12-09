@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './Groups.css'
 
@@ -73,7 +73,7 @@ export default function Groups() {
     }
 
     return (
-        <section className="groups-page">
+        <section className="groups-page owned-groups-page">
             <h1>Omat ryhmät</h1>
 
             {user ? (
