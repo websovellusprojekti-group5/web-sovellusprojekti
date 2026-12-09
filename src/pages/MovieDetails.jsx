@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import axios from "axios";
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './MovieDetails.css'
 import MovieReviews from '../components/Reviews/MovieReviews'
@@ -21,6 +21,15 @@ export default function MovieDetails() {
     const [favoriteSaving, setFavoriteSaving] = useState(false)
     const [favoriteError, setFavoriteError] = useState('')
     const [favoriteMessage, setFavoriteMessage] = useState('')
+    const [lists, setLists] = useState([])
+    const [listsLoading, setListsLoading] = useState(false)
+    const [selectedListId, setSelectedListId] = useState('')
+    const [savingListId, setSavingListId] = useState(null)
+    const [showCreateList, setShowCreateList] = useState(false)
+    const [newListName, setNewListName] = useState('')
+    const [creatingList, setCreatingList] = useState(false)
+    const [listError, setListError] = useState('')
+    const [listMessage, setListMessage] = useState('')
 
     useEffect(() => {
         if (authLoading) return
@@ -54,6 +63,106 @@ export default function MovieDetails() {
 
         return () => controller.abort()
     }, [id, userId, authLoading])
+
+    useEffect(() => {
+        if (authLoading) return
+        if (!userId) {
+            setLists([])
+            setSelectedListId('')
+            setListsLoading(false)
+            setListError('')
+            return
+        }
+
+        const controller = new AbortController()
+        setLists([])
+        setSelectedListId('')
+        setListsLoading(true)
+        setListError('')
+        setListMessage('')
+
+        api(`/users/${userId}/lists`, { signal: controller.signal })
+            .then(data => {
+                if (controller.signal.aborted) return
+
+                const customLists = data.lists.filter(list => list.name !== 'Suosikit')
+                setLists(customLists)
+            })
+            .catch(error => {
+                if (!controller.signal.aborted) {
+                    setListError(error.message || 'Listojen hakeminen epäonnistui.')
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setListsLoading(false)
+            })
+
+        return () => controller.abort()
+    }, [userId, authLoading])
+
+    async function addToList(list) {
+        if (savingListId !== null) return
+
+        setSavingListId(String(list.id))
+        setListError('')
+        setListMessage('')
+
+        try {
+            const result = await api(`/movies/${id}/lists/${list.id}`, {
+                method: 'POST'
+            })
+            setListMessage(
+                result.added
+                    ? `Elokuva lisättiin listalle "${list.name}".`
+                    : `Elokuva on jo listalla "${list.name}".`
+            )
+        } catch (error) {
+            setListError(error.message || 'Elokuvan lisääminen listalle epäonnistui.')
+        } finally {
+            setSavingListId(null)
+            setSelectedListId('')
+        }
+    }
+
+    async function createListAndAddMovie(event) {
+        event.preventDefault()
+        if (creatingList || !newListName.trim()) return
+
+        setCreatingList(true)
+        setListError('')
+        setListMessage('')
+
+        try {
+            const data = await api('/users/me/lists', {
+                method: 'POST',
+                body: JSON.stringify({ name: newListName.trim() })
+            })
+            const newList = { ...data.list, movies: [] }
+            setLists(currentLists => [newList, ...currentLists])
+            setNewListName('')
+            setShowCreateList(false)
+
+            try {
+                const result = await api(`/movies/${id}/lists/${newList.id}`, {
+                    method: 'POST'
+                })
+                setListMessage(
+                    result.added
+                        ? `Lista "${newList.name}" luotiin ja elokuva lisättiin siihen.`
+                        : `Lista "${newList.name}" luotiin, mutta elokuva oli jo sillä.`
+                )
+            } catch (error) {
+                setListError(
+                    `Lista "${newList.name}" luotiin, mutta elokuvan lisääminen epäonnistui: ` +
+                    (error.message || 'Yritä lisätä elokuva uudelleen listalta.')
+                )
+            }
+        } catch (error) {
+            setListError(error.message || 'Listan luominen epäonnistui.')
+        } finally {
+            setCreatingList(false)
+        }
+    }
 
     async function toggleFavorite() {
         setFavoriteSaving(true)
@@ -168,9 +277,99 @@ export default function MovieDetails() {
                                 </button>
                                 {favoriteError && <p role="alert">{favoriteError}</p>}
                                 {favoriteMessage && <p role="status">{favoriteMessage}</p>}
+
+                                <div>
+                                    {listsLoading ? (
+                                        <p role="status">Haetaan listoja…</p>
+                                    ) : listError && lists.length === 0 ? (
+                                        <p role="alert">{listError}</p>
+                                    ) : (
+                                        <>
+                                            <label htmlFor="movie-list">Lisää elokuva listalle</label>
+                                            <div className="movie-list-controls">
+                                                <select
+                                                    id="movie-list"
+                                                    value={selectedListId}
+                                                    disabled={
+                                                        lists.length === 0 ||
+                                                        savingListId !== null ||
+                                                        creatingList
+                                                    }
+                                                    onChange={event => {
+                                                        const listId = event.target.value
+                                                        setSelectedListId(listId)
+                                                        const list = lists.find(
+                                                            currentList => String(currentList.id) === listId
+                                                        )
+                                                        if (list) addToList(list)
+                                                    }}
+                                                >
+                                                    <option value="">
+                                                        {lists.length > 0 ? 'Valitse lista…' : 'Ei vielä omia listoja'}
+                                                    </option>
+                                                    {lists.map(list => (
+                                                        <option key={list.id} value={list.id}>
+                                                            {list.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <button
+                                                    className="movie-list-create-button"
+                                                    type="button"
+                                                    aria-label="Luo uusi lista"
+                                                    title="Luo uusi lista"
+                                                    aria-expanded={showCreateList}
+                                                    onClick={() => {
+                                                        setShowCreateList(true)
+                                                        setListError('')
+                                                        setListMessage('')
+                                                    }}
+                                                    disabled={creatingList}
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+                                            {savingListId !== null && <p role="status">Lisätään listalle…</p>}
+                                        </>
+                                    )}
+                                    {showCreateList && (
+                                        <form className="movie-list-create-form" onSubmit={createListAndAddMovie}>
+                                            <label htmlFor="new-movie-list-name">Uuden listan nimi</label>
+                                            <input
+                                                id="new-movie-list-name"
+                                                value={newListName}
+                                                onChange={event => setNewListName(event.target.value)}
+                                                maxLength={100}
+                                                required
+                                            />
+                                            <div>
+                                                <button
+                                                    type="submit"
+                                                    disabled={creatingList || !newListName.trim()}
+                                                >
+                                                    {creatingList
+                                                        ? 'Luodaan listaa ja lisätään elokuvaa…'
+                                                        : 'Luo lista ja lisää elokuva'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setShowCreateList(false)
+                                                        setNewListName('')
+                                                    }}
+                                                    disabled={creatingList}
+                                                >
+                                                    Peruuta
+                                                </button>
+                                            </div>
+                                        </form>
+                                    )}
+                                    {listError && lists.length > 0 && <p role="alert">{listError}</p>}
+                                    {listMessage && <p role="status">{listMessage}</p>}
+                                </div>
                             </div>
                         ) : (
-                            <p><Link to="/login">Kirjaudu sisään lisätäksesi suosikkeihin.</Link></p>
+                            <p><Link to="/login">Kirjaudu sisään lisätäksesi elokuvia listoille.</Link></p>
                         ))}
 
                         {movie.tagline && (

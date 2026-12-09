@@ -1,4 +1,4 @@
-import { useAuth } from '../../auth/AuthProvider'
+import { useAuth } from '../../auth/useAuth'
 import ChangeUsername from './ChangeUsername'
 import './AccountDetails.css'
 

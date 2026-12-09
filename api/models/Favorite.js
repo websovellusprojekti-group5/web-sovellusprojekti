@@ -1,6 +1,6 @@
 import { pool } from './db.js'
 
-const favoriteListName = 'Suosikit'
+export const favoriteListName = 'Suosikit'
 const favoriteLockNamespace = 18473
 
 async function ensureFavoriteList(client, userId) {
@@ -64,40 +64,111 @@ export async function isMovieFavorited(userId, tmdbId) {
   return result.rows[0].is_favorite
 }
 
+async function insertMovieIntoList(client, listId, movie) {
+  const result = await client.query(
+    `WITH saved_movie AS (
+       INSERT INTO movies (tmdb_id, title, overview, release_date, poster_path)
+       VALUES ($2, $3, $4, $5, $6)
+       ON CONFLICT (tmdb_id) DO UPDATE SET
+         title = EXCLUDED.title,
+         overview = EXCLUDED.overview,
+         release_date = EXCLUDED.release_date,
+         poster_path = EXCLUDED.poster_path
+       RETURNING id
+     )
+     INSERT INTO list_movies (list_id, movie_id)
+     SELECT $1, saved_movie.id FROM saved_movie
+     ON CONFLICT (list_id, movie_id) DO NOTHING
+     RETURNING movie_id`,
+    [
+      listId,
+      movie.id,
+      movie.title,
+      movie.overview || null,
+      movie.release_date || null,
+      movie.poster_path || null
+    ]
+  )
+
+  return result.rowCount > 0
+}
+
+export async function addMovieToUserList(userId, listId, movie) {
+  const client = await pool.connect()
+
+  try {
+    await client.query('BEGIN')
+    const listResult = await client.query(
+      `SELECT id
+       FROM lists
+       WHERE id = $1 AND user_id = $2
+       FOR UPDATE`,
+      [listId, userId]
+    )
+
+    if (listResult.rowCount === 0) {
+      await client.query('ROLLBACK')
+      return null
+    }
+
+    const added = await insertMovieIntoList(client, listId, movie)
+    await client.query('COMMIT')
+    return added
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+export async function removeMovieFromUserList(userId, listId, tmdbId) {
+  const client = await pool.connect()
+
+  try {
+    await client.query('BEGIN')
+    const listResult = await client.query(
+      `SELECT id
+       FROM lists
+       WHERE id = $1 AND user_id = $2
+       FOR UPDATE`,
+      [listId, userId]
+    )
+
+    if (listResult.rowCount === 0) {
+      await client.query('ROLLBACK')
+      return null
+    }
+
+    const result = await client.query(
+      `DELETE FROM list_movies
+       USING movies
+       WHERE list_movies.list_id = $1
+         AND list_movies.movie_id = movies.id
+         AND movies.tmdb_id = $2
+       RETURNING list_movies.movie_id`,
+      [listId, tmdbId]
+    )
+
+    await client.query('COMMIT')
+    return result.rowCount > 0
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
 export async function addMovieToFavorites(userId, movie) {
   const client = await pool.connect()
 
   try {
     await client.query('BEGIN')
     const listId = await ensureFavoriteList(client, userId)
-
-    const result = await client.query(
-      `WITH saved_movie AS (
-         INSERT INTO movies (tmdb_id, title, overview, release_date, poster_path)
-         VALUES ($2, $3, $4, $5, $6)
-         ON CONFLICT (tmdb_id) DO UPDATE SET
-           title = EXCLUDED.title,
-           overview = EXCLUDED.overview,
-           release_date = EXCLUDED.release_date,
-           poster_path = EXCLUDED.poster_path
-         RETURNING id
-       )
-       INSERT INTO list_movies (list_id, movie_id)
-       SELECT $1, saved_movie.id FROM saved_movie
-       ON CONFLICT (list_id, movie_id) DO NOTHING
-       RETURNING movie_id`,
-      [
-        listId,
-        movie.id,
-        movie.title,
-        movie.overview || null,
-        movie.release_date || null,
-        movie.poster_path || null
-      ]
-    )
-
+    const added = await insertMovieIntoList(client, listId, movie)
     await client.query('COMMIT')
-    return result.rowCount > 0
+    return added
   } catch (error) {
     await client.query('ROLLBACK')
     throw error

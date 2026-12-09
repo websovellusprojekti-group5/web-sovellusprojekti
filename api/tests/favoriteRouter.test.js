@@ -3,8 +3,10 @@ import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../models/Favorite.js', () => ({
+  addMovieToUserList: vi.fn(),
   addMovieToFavorites: vi.fn(),
   isMovieFavorited: vi.fn(),
+  removeMovieFromUserList: vi.fn(),
   removeMovieFromFavorites: vi.fn()
 }))
 vi.mock('../models/Review.js', () => ({
@@ -14,8 +16,10 @@ vi.mock('../models/Review.js', () => ({
 vi.mock('../middleware/requireAuth.js', () => ({ requireAuth: vi.fn() }))
 
 import {
+  addMovieToUserList,
   addMovieToFavorites,
   isMovieFavorited,
+  removeMovieFromUserList,
   removeMovieFromFavorites
 } from '../models/Favorite.js'
 import { requireAuth } from '../middleware/requireAuth.js'
@@ -73,6 +77,107 @@ describe('Movie favorites API', () => {
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ added: false })
+  })
+
+  it('adds a TMDB movie to the selected owned list', async () => {
+    addMovieToUserList.mockResolvedValue(true)
+
+    const response = await request(app).post('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(201)
+    expect(response.body).toEqual({ added: true })
+    expect(addMovieToUserList).toHaveBeenCalledWith(7, 12, {
+      id: 348,
+      title: 'Alien'
+    })
+  })
+
+  it('reports a movie already present in the selected list', async () => {
+    addMovieToUserList.mockResolvedValue(false)
+
+    const response = await request(app).post('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ added: false })
+  })
+
+  it('does not add a movie to a list the user does not own', async () => {
+    addMovieToUserList.mockResolvedValue(null)
+
+    const response = await request(app).post('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(404)
+    expect(addMovieToUserList).toHaveBeenCalledWith(7, 12, {
+      id: 348,
+      title: 'Alien'
+    })
+  })
+
+  it('does not add a movie that TMDB cannot find to a list', async () => {
+    fetch.mockResolvedValue({ ok: false, status: 404 })
+
+    const response = await request(app).post('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(404)
+    expect(response.body).toEqual({ message: 'Elokuvaa ei löytynyt.' })
+    expect(addMovieToUserList).not.toHaveBeenCalled()
+  })
+
+  it('requires authentication before adding a movie to a list', async () => {
+    requireAuth.mockImplementation((req, res) => res.status(401).json({
+      message: 'Kirjautuminen vaaditaan'
+    }))
+
+    const response = await request(app).post('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(401)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(addMovieToUserList).not.toHaveBeenCalled()
+  })
+
+  it('removes a movie from the selected owned list', async () => {
+    removeMovieFromUserList.mockResolvedValue(true)
+
+    const response = await request(app).delete('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ removed: true })
+    expect(removeMovieFromUserList).toHaveBeenCalledWith(7, 12, 348)
+  })
+
+  it('does not remove a movie from a list the user does not own', async () => {
+    removeMovieFromUserList.mockResolvedValue(null)
+
+    const response = await request(app).delete('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(404)
+    expect(removeMovieFromUserList).toHaveBeenCalledWith(7, 12, 348)
+  })
+
+  it('requires authentication before removing a movie from a list', async () => {
+    requireAuth.mockImplementation((req, res) => res.status(401).json({
+      message: 'Kirjautuminen vaaditaan'
+    }))
+
+    const response = await request(app).delete('/api/movies/348/lists/12')
+
+    expect(response.status).toBe(401)
+    expect(removeMovieFromUserList).not.toHaveBeenCalled()
+  })
+
+  it.each(['abc', '0', '-1', '2147483648'])('rejects invalid list ID %s', async listId => {
+    const response = await request(app).post(`/api/movies/348/lists/${listId}`)
+
+    expect(response.status).toBe(400)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(addMovieToUserList).not.toHaveBeenCalled()
+  })
+
+  it('rejects invalid movie IDs when removing from a list', async () => {
+    const response = await request(app).delete('/api/movies/not-a-number/lists/12')
+
+    expect(response.status).toBe(400)
+    expect(removeMovieFromUserList).not.toHaveBeenCalled()
   })
 
   it('removes a movie from the authenticated user’s favorites', async () => {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../models/User.js', () => ({
   createListForUser: vi.fn(),
+  deleteListForUser: vi.fn(),
   findProfileById: vi.fn(),
   findListsByUserId: vi.fn(),
   findReviewsByUserId: vi.fn()
@@ -12,7 +13,7 @@ vi.mock('../middleware/requireAuth.js', () => ({
   requireAuth: vi.fn()
 }))
 
-import { createListForUser } from '../models/User.js'
+import { createListForUser, deleteListForUser } from '../models/User.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import userRouter from '../routes/userRouter.js'
 import errorHandler from '../middleware/errorHandler.js'
@@ -64,5 +65,32 @@ describe('User lists API', () => {
 
     expect(response.status).toBe(401)
     expect(createListForUser).not.toHaveBeenCalled()
+  })
+
+  it('deletes a list owned by the authenticated user', async () => {
+    deleteListForUser.mockResolvedValue(true)
+
+    const response = await request(app)
+      .delete('/api/users/me/lists/12')
+
+    expect(response.status).toBe(204)
+    expect(deleteListForUser).toHaveBeenCalledWith(7, 12)
+  })
+
+  it('returns 404 when the list does not belong to the authenticated user', async () => {
+    deleteListForUser.mockResolvedValue(false)
+
+    const response = await request(app)
+      .delete('/api/users/me/lists/12')
+
+    expect(response.status).toBe(404)
+  })
+
+  it('rejects an invalid list id', async () => {
+    const response = await request(app)
+      .delete('/api/users/me/lists/not-a-number')
+
+    expect(response.status).toBe(400)
+    expect(deleteListForUser).not.toHaveBeenCalled()
   })
 })

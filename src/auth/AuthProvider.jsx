@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
-
-const authContext = createContext(null)
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -65,12 +64,8 @@ async function changePassword(currentPassword, newPassword) {
     setUser(null)
 }
   return (
-    <authContext.Provider value={{ user, loading, login, logout, checkSession, deleteAccount,changeUsername,changePassword }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, checkSession, deleteAccount,changeUsername,changePassword }}>
       {children}
-    </authContext.Provider>
+    </AuthContext.Provider>
   );
-}
-
-export function useAuth() { 
-  return useContext(authContext); 
 }
