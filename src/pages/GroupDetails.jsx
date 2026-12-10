@@ -543,7 +543,11 @@ function GroupContent({ id }) {
                 )}
 
                 {activeView === 'recommendations' && (
-                    <GroupRecommendations key={id} groupId={id} />
+                    <GroupRecommendations key={id}
+                     groupId={id}
+                     user={user}
+                     isMember={group.is_member}
+                     canManage={group.can_edit} />
                 )}
 
                 {

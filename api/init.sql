@@ -91,3 +91,13 @@ cinema_name varchar(50) not null,
 movie_time timestamp not null,
 location varchar(50) not null
 );
+
+CREATE TABLE group_recommendations (
+    id serial PRIMARY KEY,
+    group_id integer NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    movie_id integer NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+    comment text NOT NULL DEFAULT '',
+    created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (group_id, user_id, movie_id)
+);

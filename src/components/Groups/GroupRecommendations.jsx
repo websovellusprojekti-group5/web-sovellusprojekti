@@ -1,13 +1,50 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api'
 import './GroupRecommendations.css'
 
-export default function GroupRecommendations({ groupId }) {
+export default function GroupRecommendations({ groupId, user, isMember, canManage }) {
   const [recommendations, setRecommendations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [deletingId, setDeletingId] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
+
+  function canDelete(recommendation) {
+    return Boolean(
+      user &&
+      isMember && (
+        canManage || String(user.id) === String(recommendation.user_id)
+      )
+    )
+  }
+
+  async function handleDelete(recommendation) {
+    if (loading || deletingId !== null || !canDelete(recommendation)) return
+
+    if (!window.confirm(
+      `Poistetaanko elokuvan "${recommendation.title}" suositus?`
+    )) return
+
+    setDeletingId(recommendation.id)
+    setDeleteError('')
+
+    try {
+      await api(
+        `/groups/${groupId}/recommendations/${recommendation.id}`,
+        { method: 'DELETE' }
+      )
+
+      setRecommendations(current =>
+        current.filter(item => item.id !== recommendation.id)
+      )
+    } catch (error) {
+      setDeleteError(error.message || 'Suosituksen poistaminen epäonnistui.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -49,7 +86,7 @@ export default function GroupRecommendations({ groupId }) {
 
       <button
         type="button"
-        disabled={loading}
+        disabled={loading || deletingId !== null}
         onClick={() => setReload(previous => previous + 1)}
       >
         Päivitä suositukset
@@ -57,6 +94,7 @@ export default function GroupRecommendations({ groupId }) {
 
       {loading && <p role="status">Ladataan suosituksia…</p>}
       {error && <p role="alert">{error}</p>}
+      {deleteError && <p role="alert">{deleteError}</p>}
 
       {!loading && !error && recommendations.length === 0 && (
         <p>Ryhmälle ei ole vielä annettu suosituksia.</p>
@@ -95,6 +133,17 @@ export default function GroupRecommendations({ groupId }) {
                     {new Date(recommendation.created_at)
                       .toLocaleString('fi-FI')}
                   </time>
+                  {canDelete(recommendation) && (
+                    <button
+                      type="button"
+                      disabled={loading || deletingId !== null}
+                      onClick={() => handleDelete(recommendation)}
+                    >
+                      {deletingId === recommendation.id
+                        ? 'Poistetaan…'
+                        : 'Poista suositus'}
+                    </button>
+                  )}
                 </div>
               </article>
             </li>
