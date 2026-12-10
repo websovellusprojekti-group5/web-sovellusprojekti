@@ -1,5 +1,6 @@
 import { pool } from './db.js'
 import { ensureFavoriteListForUser } from './Favorite.js'
+import crypto from 'node:crypto'
 
 export const createUser = async (username, email, passwordHash) => {
     const client = await pool.connect()
@@ -81,6 +82,7 @@ export const findListsByUserId = async(userId) => {
             lists.id,
             lists.name,
             lists.is_public,
+            lists.list_token,
             COALESCE(
                 json_agg(
                     json_build_object(
@@ -182,13 +184,67 @@ export const deleteUser = async (userId) => {
 
 export const createListForUser = async (userId, name) => {
     const result = await pool.query(
-        `INSERT INTO lists (user_id, name)
-         VALUES ($1, $2)
-         RETURNING id, name, is_public`,
+        `INSERT INTO lists (user_id, name, is_public)
+         VALUES ($1, $2, false)
+         RETURNING id, name, is_public, list_token`,
         [userId, name]
     )
 
     return result.rows[0]
+}
+
+export const setUserListSharing = async (userId, listId, isPublic) => {
+    if (!isPublic) {
+        const result = await pool.query(
+            `UPDATE lists
+             SET is_public = false,
+                 list_token = NULL
+             WHERE id = $1 AND user_id = $2
+             RETURNING id, name, is_public, list_token`,
+            [listId, userId]
+        )
+        return result.rows[0] ?? null
+    }
+
+    const listToken = crypto.randomBytes(32).toString('base64url')
+    const result = await pool.query(
+        `UPDATE lists
+         SET is_public = true,
+             list_token = COALESCE(list_token, $3)
+         WHERE id = $1 AND user_id = $2
+         RETURNING id, name, is_public, list_token`,
+        [listId, userId, listToken]
+    )
+    return result.rows[0] ?? null
+}
+
+export const findPublicListByToken = async (listToken) => {
+    const result = await pool.query(
+        `SELECT
+            lists.id,
+            lists.name,
+            users.username,
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'tmdb_id', movies.tmdb_id,
+                        'title', movies.title,
+                        'poster_path', movies.poster_path,
+                        'release_date', movies.release_date
+                    ) ORDER BY movies.title
+                ) FILTER (WHERE movies.id IS NOT NULL),
+                '[]'::json
+            ) AS movies
+         FROM lists
+         JOIN users ON users.id = lists.user_id
+         LEFT JOIN list_movies ON list_movies.list_id = lists.id
+         LEFT JOIN movies ON movies.id = list_movies.movie_id
+         WHERE lists.list_token = $1
+           AND lists.is_public = true
+         GROUP BY lists.id, users.username`,
+        [listToken]
+    )
+    return result.rows[0] ?? null
 }
 
 export const deleteListForUser = async (userId, listId) => {

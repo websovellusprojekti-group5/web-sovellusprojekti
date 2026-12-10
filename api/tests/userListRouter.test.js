@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../models/User.js', () => ({
   createListForUser: vi.fn(),
   deleteListForUser: vi.fn(),
+  setUserListSharing: vi.fn(),
   findProfileById: vi.fn(),
   findListsByUserId: vi.fn(),
   findReviewsByUserId: vi.fn()
@@ -13,7 +14,11 @@ vi.mock('../middleware/requireAuth.js', () => ({
   requireAuth: vi.fn()
 }))
 
-import { createListForUser, deleteListForUser } from '../models/User.js'
+import {
+  createListForUser,
+  deleteListForUser,
+  setUserListSharing
+} from '../models/User.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import userRouter from '../routes/userRouter.js'
 import errorHandler from '../middleware/errorHandler.js'
@@ -52,6 +57,48 @@ describe('User lists API', () => {
 
     expect(response.status).toBe(400)
     expect(createListForUser).not.toHaveBeenCalled()
+  })
+
+  it('enables sharing for an owned list', async () => {
+    setUserListSharing.mockResolvedValue({
+      id: 12,
+      name: 'Sci-fi',
+      is_public: true,
+      list_token: 'a'.repeat(43)
+    })
+
+    const response = await request(app)
+      .patch('/api/users/me/lists/12/share')
+      .send({ is_public: true })
+
+    expect(response.status).toBe(200)
+    expect(response.body.list.is_public).toBe(true)
+    expect(setUserListSharing).toHaveBeenCalledWith(7, 12, true)
+  })
+
+  it('revokes sharing for an owned list', async () => {
+    setUserListSharing.mockResolvedValue({
+      id: 12,
+      name: 'Sci-fi',
+      is_public: false,
+      list_token: null
+    })
+
+    const response = await request(app)
+      .patch('/api/users/me/lists/12/share')
+      .send({ is_public: false })
+
+    expect(response.status).toBe(200)
+    expect(setUserListSharing).toHaveBeenCalledWith(7, 12, false)
+  })
+
+  it('rejects invalid sharing input', async () => {
+    const response = await request(app)
+      .patch('/api/users/me/lists/not-a-number/share')
+      .send({ is_public: true })
+
+    expect(response.status).toBe(400)
+    expect(setUserListSharing).not.toHaveBeenCalled()
   })
 
   it('requires authentication', async () => {

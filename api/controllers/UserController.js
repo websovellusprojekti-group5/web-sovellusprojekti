@@ -1,6 +1,6 @@
 import argon2 from 'argon2'
 import {
-    findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser, deleteListForUser, updateUsername, findPasswordHashByUserId, updatePasswordHash
+    findProfileById, findListsByUserId, findReviewsByUserId, deleteUser, createListForUser, deleteListForUser, updateUsername, findPasswordHashByUserId, updatePasswordHash, setUserListSharing
 } from "../models/User.js";
 
 export const getProfile = async (req, res, next) => {
@@ -81,6 +81,41 @@ export const deleteUserList = async (req, res, next) => {
         }
 
         return res.status(204).end()
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const patchUserListSharing = async (req, res, next) => {
+    const listId = Number(req.params.listId)
+    const { is_public } = req.body ?? {}
+
+    if (!Number.isSafeInteger(listId) || listId < 1) {
+        return res.status(400).json({
+            message: 'Virheellinen listan tunniste.'
+        })
+    }
+
+    if (typeof is_public !== 'boolean') {
+        return res.status(400).json({
+            message: 'is_public must be boolean'
+        })
+    }
+
+    try {
+        const list = await setUserListSharing(
+            req.user.id,
+            listId,
+            is_public
+        )
+
+        if (!list) {
+            return res.status(404).json({
+                message: 'Listaa ei löytynyt.'
+            })
+        }
+
+        return res.status(200).json({ list })
     } catch (error) {
         next(error)
     }

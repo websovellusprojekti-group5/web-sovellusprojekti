@@ -19,6 +19,8 @@ const [deletingListId, setDeletingListId] = useState(null)
 const [deleteError, setDeleteError] = useState('')
 const [removingMovieKey, setRemovingMovieKey] = useState(null)
 const [removeMovieError, setRemoveMovieError] = useState('')
+const [sharingListId, setSharingListId] = useState(null)
+const [sharingError, setSharingError] = useState('')
 
 const targetUserId = userId ?? user?.id
 const isOwnProfile = user && String(targetUserId) === String(user.id)
@@ -104,6 +106,44 @@ async function handleDeleteList(list) {
     }
 }
 
+async function copyShareUrl(listToken) {
+    const shareUrl = `${window.location.origin}/lists/shared/${listToken}`
+
+    try {
+        await navigator.clipboard.writeText(shareUrl)
+    } catch {
+        setSharingError(`Jakolinkki: ${shareUrl}`)
+    }
+}
+
+async function handleToggleSharing(list) {
+    setSharingListId(list.id)
+    setSharingError('')
+
+    try {
+        const data = await api(`/users/me/lists/${list.id}/share`, {
+            method: 'PATCH',
+            body: JSON.stringify({ is_public: !list.is_public })
+        })
+
+        setLists(currentLists =>
+            currentLists.map(currentList =>
+                currentList.id === list.id
+                    ? { ...currentList, ...data.list }
+                    : currentList
+            )
+        )
+
+        if (data.list.is_public && data.list.list_token) {
+            await copyShareUrl(data.list.list_token)
+        }
+    } catch (error) {
+        setSharingError(error.message || 'Listan jakamisen muuttaminen epäonnistui.')
+    } finally {
+        setSharingListId(null)
+    }
+}
+
 async function handleRemoveMovie(list, movie) {
     const removalKey = `${list.id}:${movie.tmdb_id}`
     setRemovingMovieKey(removalKey)
@@ -171,6 +211,7 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                         </form>
                         {deleteError && <p role="alert">{deleteError}</p>}
                         {removeMovieError && <p role="alert">{removeMovieError}</p>}
+                        {sharingError && <p role="alert">{sharingError}</p>}
                     </>
                 )}
 
@@ -182,14 +223,46 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                             <div className="list-header">
                                 <h2>{list.name}</h2>
                                 {isOwnProfile && list.name !== 'Suosikit' && (
-                                    <button
-                                        type="button"
-                                        className="list-delete-button"
-                                        onClick={() => handleDeleteList(list)}
-                                        disabled={deletingListId === list.id}
-                                    >
-                                        {deletingListId === list.id ? 'Poistetaan…' : 'Poista lista'}
-                                    </button>
+                                    <div className="list-actions">
+                                        {list.is_public ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    className="list-share-button"
+                                                    onClick={() => copyShareUrl(list.list_token)}
+                                                >
+                                                    Kopioi linkki
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="list-share-button"
+                                                    onClick={() => handleToggleSharing(list)}
+                                                    disabled={sharingListId === list.id}
+                                                >
+                                                    Poista jakaminen
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className="list-share-button"
+                                                onClick={() => handleToggleSharing(list)}
+                                                disabled={sharingListId === list.id}
+                                            >
+                                                {sharingListId === list.id
+                                                    ? 'Luodaan linkkiä…'
+                                                    : 'Jaa lista'}
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            className="list-delete-button"
+                                            onClick={() => handleDeleteList(list)}
+                                            disabled={deletingListId === list.id}
+                                        >
+                                            {deletingListId === list.id ? 'Poistetaan…' : 'Poista lista'}
+                                        </button>
+                                    </div>
                                 )}
                             </div>
                             {list.movies.length === 0 ? (
