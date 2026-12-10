@@ -39,6 +39,9 @@ description text,
 created_at timestamp not null default current_timestamp
 );
 
+create unique index groups_name_unique
+on groups (lower(btrim(name)));
+
 create table group_members(
 group_id int not null references groups(id) on delete cascade,
 user_id int not null references users(id) on delete cascade,
