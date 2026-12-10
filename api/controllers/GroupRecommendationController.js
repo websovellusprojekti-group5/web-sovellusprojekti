@@ -1,7 +1,8 @@
 import { getOneGroup } from '../models/Group.js'
 import {
   getGroupRecommendations,
-  createGroupRecommendation
+  createGroupRecommendation,
+  deleteGroupRecommendation
 } from '../models/GroupRecommendation.js'
 
 function validId(value) {
@@ -138,3 +139,4 @@ export async function postRecommendation(req, res, next) {
     next(error)
   }
 }
+
