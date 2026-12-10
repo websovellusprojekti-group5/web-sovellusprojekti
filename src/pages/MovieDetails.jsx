@@ -6,6 +6,7 @@ import { api } from '../api'
 import './MovieDetails.css'
 import MovieReviews from '../components/Reviews/MovieReviews'
 import RecommendMovie from '../components/Groups/RecommendMovie'
+import AddToGroupList from '../components/Groups/AddToGroupList'
 
 export default function MovieDetails() {
     const { id } = useParams()
@@ -203,7 +204,7 @@ export default function MovieDetails() {
                 const { data } = await axios.get(`/api/tmdb/movie/${id}`, {
                     signal: controller.signal,
                 })
-                
+
                 if (!data.id || !data.title) {
                     throw new Error('Invalid movie response')
                 }
@@ -214,7 +215,7 @@ export default function MovieDetails() {
                         movie: data,
                         error: ''
                     })
-            }
+                }
 
             } catch (error) {
                 if (!controller.signal.aborted) {
@@ -224,7 +225,7 @@ export default function MovieDetails() {
                         error: error.response?.status === 404
                             ? 'Elokuvaa ei löytynyt.'
                             : 'Elokuvan hakeminen epäonnistui. Yritä myöhemmin uudelleen.'
-            })
+                    })
                 }
             }
         }
@@ -253,7 +254,7 @@ export default function MovieDetails() {
                             alt={movie.title}
                             width="342"
                             height="513"
-                        />  
+                        />
                     )}
 
                     <div>
@@ -367,6 +368,10 @@ export default function MovieDetails() {
                                     )}
                                     {listError && lists.length > 0 && <p role="alert">{listError}</p>}
                                     {listMessage && <p role="status">{listMessage}</p>}
+                                    <AddToGroupList
+                                        key={`lists-${user.id}-${id}`}
+                                        movieId={id}
+                                    />
                                 </div>
                             </div>
                         ) : (
@@ -379,7 +384,7 @@ export default function MovieDetails() {
 
                         <p>
                             {movie.overview ||
-                            'Elokuvan kuvaus ei ole saatavilla suomeksi.'}
+                                'Elokuvan kuvaus ei ole saatavilla suomeksi.'}
                         </p>
 
                         <dl>
@@ -393,15 +398,15 @@ export default function MovieDetails() {
 
                             <dt>Lajityypit</dt>
                             <dd>
-                                {movie.genres?.map((genre) => genre.name).join(', ') || 
-                                'Ei tiedossa'}
+                                {movie.genres?.map((genre) => genre.name).join(', ') ||
+                                    'Ei tiedossa'}
                             </dd>
 
                             <dt>TMDB-arvosana</dt>
                             <dd>
                                 {movie.vote_count > 0
-                                ? `${movie.vote_average.toFixed(1)} / 10 (${movie.vote_count} arviota)`
-                                : 'Ei arvioita'}
+                                    ? `${movie.vote_average.toFixed(1)} / 10 (${movie.vote_count} arviota)`
+                                    : 'Ei arvioita'}
                             </dd>
 
                             <dt>Pääosissa</dt>
@@ -424,11 +429,14 @@ export default function MovieDetails() {
             )}
             {!loading && !error && movie && <MovieReviews key={id} movieId={id} />}
             {!loading && !error && movie && !authLoading && user && (
-  <RecommendMovie
-    key={`${user.id}-${id}`}
-    movieId={id}
-  />
-)}
+                <>
+
+                    <RecommendMovie
+                        key={`${user.id}-${id}`}
+                        movieId={id}
+                    />
+                </>
+            )}
         </section>
     )
-            }
+}

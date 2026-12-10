@@ -367,6 +367,7 @@ export const getGroupReviews = async (groupId) => {
             u.username,
             m.tmdb_id,
             m.title,
+            m.poster_path,
             r.rating,
             r.comment,
             r.created_at

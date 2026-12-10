@@ -7,6 +7,7 @@ import GroupChat from '../components/Groupchat/GroupChat'
 import GroupReviews from '../components/Groups/GroupReviews'
 import MemberActions from '../components/MemberActions'
 import GroupRecommendations from '../components/Groups/GroupRecommendations'
+import GroupLists from '../components/Groups/GroupLists'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -369,13 +370,24 @@ function GroupContent({ id }) {
                     </button>
 
                     <button
-                         type="button"
-                         aria-pressed={activeView === 'recommendations'}
+                        type="button"
+                        aria-pressed={activeView === 'recommendations'}
                         disabled={busy}
                         onClick={() => setActiveView('recommendations')}
                     >
                         Suositukset
                     </button>
+
+                    {group.is_member && (
+                        <button
+                            type="button"
+                            aria-pressed={activeView === 'lists'}
+                            disabled={busy}
+                            onClick={() => setActiveView('lists')}
+                        >
+                            Ryhmän listat
+                        </button>
+                    )}
 
                     {group.membership_status === 'accepted' && (
                         <button
@@ -537,8 +549,11 @@ function GroupContent({ id }) {
                     )}
 
                 </div>
+                {activeView === 'lists' && group.is_member && (
+                    <GroupLists key={id} groupId={id} canEdit={group.can_edit} />
+                )}
                 {activeView === 'reviews' && (
-                    
+
                     <GroupReviews key={id} groupId={id} />
                 )}
 

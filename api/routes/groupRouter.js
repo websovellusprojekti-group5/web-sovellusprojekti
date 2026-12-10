@@ -20,6 +20,7 @@ import {
   getRecommendations,
   postRecommendation
 } from '../controllers/GroupRecommendationController.js'
+import { postGroupList, getLists } from '../controllers/GroupListController.js'
 
 const router = express.Router()
 
@@ -42,4 +43,6 @@ router.get('/:id/messages', requireAuth, getGroupChat)
 router.get('/:id/reviews', requireAuth, getMemberReviews)
 router.patch('/:id/members/:userId/role', requireAuth, promoteMember)
 router.delete('/:id/members/:userId', requireAuth, removeMember)
+router.post('/:id/lists', requireAuth, postGroupList)
+router.get('/:id/lists', requireAuth, getLists)
 export default router
