@@ -268,11 +268,29 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                             {list.movies.length === 0 ? (
                                 <p>Lista on vielä tyhjä.</p>
                             ) : (
-                                <ul>
+                                <ul className="list-movies">
                                     {list.movies.map(movie => (
-                                        <li key={movie.tmdb_id}>
-                                            <Link to={`/movies/${movie.tmdb_id}`}>
-                                                {movie.title}
+                                        <li className="list-movie-item" key={movie.tmdb_id}>
+                                            <Link
+                                                className="list-movie-link"
+                                                to={`/movies/${movie.tmdb_id}`}
+                                            >
+                                                {movie.poster_path && (
+                                                    <img
+                                                        className="list-movie-poster"
+                                                        src={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}
+                                                        alt={`Elokuvan ${movie.title} juliste`}
+                                                        width={56}
+                                                        height={84}
+                                                        loading="lazy"
+                                                    />
+                                                )}
+                                                <span className="list-movie-details">
+                                                    <span>{movie.title}</span>
+                                                    {movie.release_date && (
+                                                        <span>{movie.release_date.slice(0, 4)}</span>
+                                                    )}
+                                                </span>
                                             </Link>
                                             {isOwnProfile && (
                                                 <button
@@ -287,9 +305,6 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                                                         ? '…'
                                                         : '×'}
                                                 </button>
-                                            )}
-                                            {movie.release_date && (
-                                                <span> ({movie.release_date.slice(0, 4)})</span>
                                             )}
                                         </li>
                                     ))}
