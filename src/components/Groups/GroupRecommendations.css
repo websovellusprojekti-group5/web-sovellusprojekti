@@ -1,0 +1,89 @@
+.group-recommendations {
+  margin-top: 32px;
+}
+
+.recommend-movie-form fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+}
+
+.recommend-movie-form select,
+.recommend-movie-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: inherit;
+}
+
+.recommend-movie-form textarea {
+  resize: vertical;
+}
+
+.group-recommendations button {
+  padding: 10px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.group-recommendations button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.group-recommendations [role="alert"] {
+  color: #fda4af;
+}
+
+.group-recommendation-list {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+}
+
+.group-recommendation-list article {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+}
+
+.group-recommendation-list img {
+  flex-shrink: 0;
+  width: 92px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.group-recommendation-list article > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.group-recommendation-list h3 {
+  margin-top: 0;
+}
+
+.group-recommendation-comment {
+  white-space: pre-wrap;
+}
+
+.group-recommendation-list time {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .group-recommendation-list article {
+    flex-direction: column;
+  }
+}

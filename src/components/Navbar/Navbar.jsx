@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from '../../auth/useAuth'
 import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
@@ -8,6 +8,13 @@ export default function Navbar() {
   const { user, logout, loading } = useAuth()
   const navigate = useNavigate()
   const [logoutError, setLogoutError] = useState('')
+  const closeButtonRef = useRef(null)
+
+  function handleNavigation(event) {
+    if (event.target.closest('a[href]')) {
+      closeButtonRef.current?.click()
+    }
+  }
 
   async function handleLogout() {
     setLogoutError('')
@@ -15,6 +22,7 @@ export default function Navbar() {
     try {
       await logout()
       navigate('/', { replace: true })
+      closeButtonRef.current?.click()
     } catch {
       setLogoutError('Uloskirjautuminen epäonnistui. Yritä uudelleen.')
     }
@@ -26,6 +34,7 @@ export default function Navbar() {
     if (!query) return
 
     navigate(`/search?query=${encodeURIComponent(query)}`)
+    closeButtonRef.current?.click()
   }
 
   return (
@@ -37,9 +46,9 @@ export default function Navbar() {
         <dialog className="drawer drawer-end" tabIndex="-1" id="navbarDrawer" aria-labelledby="navbarDrawerLabel">
           <div className="drawer-header">
             <h5 className="drawer-title" id="navbarDrawerLabel">Menu</h5>
-            <button type="button" className="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+            <button ref={closeButtonRef} type="button" className="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
           </div>
-          <div className="drawer-body mb-2 md:mb-0">
+          <div className="drawer-body mb-2 md:mb-0" onClick={handleNavigation}>
             <ul className="nav navbar-nav me-auto">
               <li className="nav-item">
                 <Link className="nav-link" to="/" draggable={false}>Etusivu</Link>

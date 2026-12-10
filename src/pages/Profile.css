@@ -208,6 +208,29 @@
     margin: 0;
 }
 
+.list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.list-share-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--app-primary);
+    border-radius: 8px;
+    background: var(--app-primary);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-share-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .list-delete-button {
     flex-shrink: 0;
     padding: 8px 12px;
@@ -335,4 +358,122 @@
 
 .profile-page > section a:hover {
     color: var(--app-link-hover);
+}
+
+.profile-review-list {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.profile-review-list > li > article {
+  display: flow-root;
+  padding: 24px;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  background: #1e293b;
+  color: #e2e8f0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.profile-review-list > li > article > img {
+  float: left;
+  width: 92px;
+  height: auto;
+  margin: 0 24px 12px 0;
+  border-radius: 10px;
+}
+
+.profile-review-list h2 {
+  margin: 0 0 8px;
+}
+
+.profile-review-list h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.profile-review-list time {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.profile-review-list .review-display-stars {
+  color: #fbbf24;
+  font-size: 1.5rem;
+}
+
+.profile-review-list .review-comment {
+  white-space: pre-wrap;
+}
+
+.profile-review-list .review-edit-form {
+  clear: both;
+  padding-top: 16px;
+}
+
+.profile-review-list .review-edit-form fieldset {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+}
+
+.profile-review-list .review-edit-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: inherit;
+  resize: vertical;
+}
+
+.profile-review-list .review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.profile-review-list .review-actions button {
+  padding: 10px 16px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-review-list .review-actions button:hover:not(:disabled) {
+  background: #334155;
+}
+
+.profile-review-list .review-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.profile-review-list [role="alert"] {
+  color: #fda4af;
+}
+
+@media (max-width: 600px) {
+  .profile-review-list > li > article {
+    padding: 16px;
+  }
+
+  .profile-review-list > li > article > img {
+    width: 70px;
+    margin-right: 16px;
+  }
 }

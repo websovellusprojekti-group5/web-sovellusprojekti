@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
 import './MovieDetails.css'
 import MovieReviews from '../components/Reviews/MovieReviews'
+import RecommendMovie from '../components/Groups/RecommendMovie'
 
 export default function MovieDetails() {
     const { id } = useParams()
@@ -422,6 +423,12 @@ export default function MovieDetails() {
                 </article>
             )}
             {!loading && !error && movie && <MovieReviews key={id} movieId={id} />}
+            {!loading && !error && movie && !authLoading && user && (
+  <RecommendMovie
+    key={`${user.id}-${id}`}
+    movieId={id}
+  />
+)}
         </section>
     )
             }

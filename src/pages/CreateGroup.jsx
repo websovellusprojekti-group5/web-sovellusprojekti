@@ -46,7 +46,7 @@ export default function CreateGroup() {
         } catch (error) {
             if (error.status === 401) {
                 setError('Istunto vanhentunut. Kirjaudu uudelleen.')
-            } else if (error.status === 400) {
+            } else if (error.status === 400 || error.status === 409) {
                 setError(error.message)
             } else {
                 setError('Ryhmän luominen epäonnistui. Yritä uudelleen')

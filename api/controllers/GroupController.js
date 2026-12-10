@@ -56,7 +56,15 @@ export const postGroup = async (req, res, next) => {
         })
 
         return res.status(201).json({ group })
-    } catch (error) {
+    } catch (error) { 
+        if (
+            error.code === '23505' &&
+            error.constraint === 'groups_name_unique'
+        ) {
+            return res.status(409).json({
+                message: 'Ryhmän nimi on jo käytössä'
+            })
+        }
         next(error)
     }
 }
