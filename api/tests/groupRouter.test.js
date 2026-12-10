@@ -5,7 +5,7 @@ import request from 'supertest'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 import groupRouter from '../routes/groupRouter.js'
-import { createGroup } from '../models/Group.js'
+import { createGroup, getOneGroup, grantGroupOwnership } from '../models/Group.js'
 import errorHandler from '../middleware/errorHandler.js'
 import { findUserById } from '../models/User.js'
 
@@ -37,7 +37,7 @@ describe('POST /api/groups', () => {
         })
 
         expect(response.status).toBe(401)
-        expect(response.body.message).toBe('Kirjautuminen vaaditaan')
+        expect(response.body.message).toBe('Kirjautuminen vaaditaan.')
         expect(createGroup).not.toHaveBeenCalled()
     })
 
@@ -47,13 +47,14 @@ describe('POST /api/groups', () => {
         const user = {
             id: 7,
             username: 'testuser',
-            email: 'test@test.com'
+            email: 'test@test.com',
+            token_version: 0
         }
 
         findUserById.mockResolvedValue(user)
 
         const token = jwt.sign(
-            { sub: String(user.id)},
+            { sub: String(user.id), tokenVersion: user.token_version },
             process.env.JWT_SECRET,
             {
                 algorithm: 'HS256',
@@ -90,5 +91,61 @@ describe('POST /api/groups', () => {
             isPublic: true,
             userId: user.id
         })
+    })
+})
+
+describe('PATCH /api/groups/:id/members/:userId/role', () => {
+    it('allows an owner to grant ownership to a member', async () => {
+        vi.stubEnv('JWT_SECRET', 'test-secret')
+
+        const owner = {
+            id: 7,
+            username: 'owner',
+            email: 'owner@test.com',
+            token_version: 0
+        }
+
+        findUserById.mockResolvedValue(owner)
+
+        const token = jwt.sign(
+            {
+                sub: String(owner.id),
+                tokenVersion: owner.token_version
+            },
+            process.env.JWT_SECRET,
+            {
+                algorithm: 'HS256',
+                issuer: 'movie-app',
+                audience: 'movie-app-web',
+                expiresIn: '5m'
+            }
+        )
+
+        getOneGroup.mockResolvedValue({
+            id: 1,
+            can_edit: true,
+            members: [
+                {id: owner.id, username: 'owner', role: 'owner'},
+                {id: 8, username: 'member', role: 'member'}
+            ]
+        })
+
+        const membership = {
+            group_id: 1,
+            user_id: 8,
+            role: 'owner'
+        }
+
+        grantGroupOwnership.mockResolvedValue(membership)
+
+        const response = await request(app)
+            .patch('/api/groups/1/members/8/role')
+            .set('cookie', `auth=${token}`)
+        
+        expect(response.status).toBe(200)
+        expect(response.body).toEqual({ membership })
+
+        expect(getOneGroup).toHaveBeenCalledWith(1, owner.id)
+        expect(grantGroupOwnership).toHaveBeenCalledExactlyOnceWith(1,owner.id,8)
     })
 })

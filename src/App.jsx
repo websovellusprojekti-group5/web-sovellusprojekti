@@ -3,7 +3,8 @@ import { Routes, Route } from 'react-router'
 import Home from './pages/Home'
 import Movies from './pages/Movies'
 import Search from './pages/Search'
-import Navbar from './components/Navbar/Navbar'
+import Header from './components/Header/Header'
+import Footer from './components/Footer/Footer'
 import Register from './pages/Register'
 import Login from './pages/Login'
 import Groups from './pages/Groups'
@@ -22,8 +23,8 @@ function App() {
 
   return (
     <>
-      <Navbar />
-      <main>
+      <Header />
+      <main className="app-main" id="main-content" tabIndex={-1}>
         <Routes>
           <Route
             path="/"
@@ -66,6 +67,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <Footer />
     </>
   )
 }
