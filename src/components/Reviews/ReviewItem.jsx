@@ -60,6 +60,16 @@ export default function ReviewItem({
   return (
     <li>
         <article>
+            {review.poster_path && (
+  <img
+    src={`https://image.tmdb.org/t/p/w185${review.poster_path}`}
+    alt={`Elokuvan ${review.title} juliste`}
+    width={92}
+    loading="lazy"
+  />
+)}
+
+{review.title && <h2>{review.title}</h2>}
             <h3>{review.username}</h3>
 
             <p>
@@ -155,6 +165,7 @@ export default function ReviewItem({
                   disabled={busy}
                   onClick={() => {
                     setComment(review.comment || '')
+                    setRating(review.rating)
                     setError('')
                     setEditing(true)
                   }}
