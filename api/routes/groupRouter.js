@@ -16,6 +16,10 @@ import { postGroup,
         promoteMember } from '../controllers/GroupController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { sendGroupMessage, getGroupChat } from '../controllers/GroupChatController.js'
+import {
+  getRecommendations,
+  postRecommendation
+} from '../controllers/GroupRecommendationController.js'
 
 const router = express.Router()
 
@@ -23,6 +27,8 @@ router.get('/', requireAuth, getGroups)
 router.get('/mine', requireAuth, getMyGroups)
 router.get('/memberships', requireAuth, getMembershipGroups)
 router.get('/:id', requireAuth, getGroup)
+router.get('/:id/recommendations', requireAuth, getRecommendations)
+router.post('/:id/recommendations', requireAuth, postRecommendation)
 router.post('/', requireAuth, postGroup)
 router.patch('/:id', requireAuth, patchGroup)
 router.delete('/:id', requireAuth, removeGroup)
