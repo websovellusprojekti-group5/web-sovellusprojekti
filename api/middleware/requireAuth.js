@@ -6,6 +6,7 @@ export const requireAuth = async (req, res, next) => {
 
     if (!token) {
         return res.status(401).json({
+            code: 'SESSION_INVALID',
             message: 'Kirjautuminen vaaditaan.'
         })
     }
@@ -25,6 +26,7 @@ export const requireAuth = async (req, res, next) => {
             error.name === 'NotBeforeError'
         ) {
             return res.status(401).json({
+                code: 'SESSION_INVALID',
                 message: 'Istunto on päättynyt. Kirjaudu uudelleen.'
             })
         }
@@ -34,12 +36,17 @@ export const requireAuth = async (req, res, next) => {
 
     if (
         typeof payload !== 'object' ||
-        payload === null ||
-        typeof payload.sub !== 'string' ||
-        !/^[1-9]\d*$/.test(payload.sub) ||
-        !Number.isInteger(payload.tokenVersion)
+    payload === null ||
+    typeof payload.sub !== 'string' ||
+    !/^[1-9]\d*$/.test(payload.sub) ||
+    !Number.isInteger(payload.tokenVersion) ||
+    !Number.isInteger(payload.sessionStartedAt) ||
+    payload.sessionStartedAt > Math.floor(Date.now() / 1000) ||
+    Math.floor(Date.now() / 1000) >=
+        payload.sessionStartedAt + 24 * 60 * 60
     ) {
         return res.status(401).json({
+            code: 'SESSION_INVALID',
             message: 'Virheellinen istunto.'
         })
     }
@@ -49,6 +56,7 @@ export const requireAuth = async (req, res, next) => {
 
         if (!user || payload.tokenVersion !== user.token_version) {
             return res.status(401).json({
+                code: 'SESSION_INVALID',
                 message: 'Istunto on päättynyt. Kirjaudu uudelleen.'
             })
         }
@@ -59,7 +67,10 @@ export const requireAuth = async (req, res, next) => {
             email: user.email,
             created_at: user.created_at
         }
-
+        req.auth = {
+            tokenVersion: payload.tokenVersion,
+            sessionStartedAt: payload.sessionStartedAt
+        }
         return next()
     } catch (error) {
         return next(error)

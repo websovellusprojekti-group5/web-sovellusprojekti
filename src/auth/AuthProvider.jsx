@@ -1,71 +1,101 @@
-import { useCallback, useEffect, useState } from "react";
-import { api } from "../api";
-import { AuthContext } from "./authContext";
+import { useEffect, useRef, useState } from 'react'
+import { api } from '../api'
+import { AuthContext } from './authContext'
+import { createSessionManager } from './sessionManager'
+
+const REFRESH_INTERVAL = 5 * 60 * 1000
+const RETRY_INTERVAL = 30 * 1000
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchmove']
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  const checkSession = useCallback(async () => {
-    try {
-      const data = await api('/auth/me')
-      setUser(data.user)
-      return data.user
-    } catch (error) {
-      if (error.status === 401) {
-        setUser(null)
-        return null
-      }
-      throw error
-    }
-  }, [])
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const managerRef = useRef(null)
+  if (!managerRef.current) {
+    managerRef.current = createSessionManager(api, setUser)
+  }
+  const { checkSession, refreshSession, changeSession, clearSession } = managerRef.current
 
   useEffect(() => {
     checkSession()
-    .catch(console.error)
-    .finally(() => setLoading(false))
+      .catch(console.error)
+      .finally(() => setLoading(false))
   }, [checkSession])
 
-  async function login(email, password) {
-    const data = await api('/auth/login',
-       { 
-        method: 'POST',
-        body: JSON.stringify({ email, password }) 
-    });
+  useEffect(() => {
+    window.addEventListener('auth:unauthorized', clearSession)
+    return () => window.removeEventListener('auth:unauthorized', clearSession)
+  }, [clearSession])
 
-    setUser(data.user);
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId) return
+
+    let active = true
+    let nextAttemptAt = 0
+    let refreshing = false
+
+    async function handleActivity(event) {
+      if (!event.isTrusted || document.visibilityState !== 'visible') return
+      if (!active || refreshing || Date.now() < nextAttemptAt) return
+
+      refreshing = true
+      try {
+        const renewed = await refreshSession()
+        if (active && renewed) nextAttemptAt = Date.now() + REFRESH_INTERVAL
+      } catch {
+        if (active) nextAttemptAt = Date.now() + RETRY_INTERVAL
+      } finally {
+        refreshing = false
+      }
+    }
+
+    ACTIVITY_EVENTS.forEach(name => {
+      window.addEventListener(name, handleActivity, { passive: true })
+    })
+    return () => {
+      active = false
+      ACTIVITY_EVENTS.forEach(name => {
+        window.removeEventListener(name, handleActivity)
+      })
+    }
+  }, [userId, refreshSession])
+
+  function login(email, password) {
+    return changeSession('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    }, true)
   }
 
-  async function logout() {
-    await api('/auth/logout', { method: 'POST' });
-    setUser(null);
+  function logout() {
+    return changeSession('/auth/logout', { method: 'POST' })
   }
-async function deleteAccount() {
-    await api('/users/me', { method: 'DELETE' })
-    setUser(null)
-}
-async function changeUsername(username) {
-    const data = await api('/users/me/username', {
-        method: 'PATCH',
-        body: JSON.stringify({ username })
-    })
 
-    setUser(data.user)
-}
+  function deleteAccount() {
+    return changeSession('/users/me', { method: 'DELETE' })
+  }
 
-async function changePassword(currentPassword, newPassword) {
-    await api('/users/me/password', {
-        method: 'PATCH',
-        body: JSON.stringify({
-            currentPassword,
-            newPassword
-        })
+  function changeUsername(username) {
+    return changeSession('/users/me/username', {
+      method: 'PATCH',
+      body: JSON.stringify({ username })
+    }, true)
+  }
+
+  function changePassword(currentPassword, newPassword) {
+    return changeSession('/users/me/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword, newPassword })
     })
-    setUser(null)
-}
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, checkSession, deleteAccount,changeUsername,changePassword }}>
+    <AuthContext.Provider value={{
+      user, loading, login, logout, checkSession,
+      deleteAccount, changeUsername, changePassword
+    }}>
       {children}
     </AuthContext.Provider>
-  );
+  )
 }

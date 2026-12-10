@@ -10,9 +10,6 @@ created_at timestamp not null default current_timestamp,
 token_version integer NOT NULL DEFAULT 0
 );
 
-ALTER TABLE users
-ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 0;
-
 create table movies (
 id serial primary key,
 tmdb_id int unique not null,
@@ -39,6 +36,9 @@ description text,
 created_at timestamp not null default current_timestamp
 );
 
+create unique index groups_name_unique
+on groups (lower(btrim(name)));
+
 create table group_members(
 group_id int not null references groups(id) on delete cascade,
 user_id int not null references users(id) on delete cascade,
@@ -59,10 +59,13 @@ id serial primary key,
 user_id int references users(id) on delete cascade,
 group_id int references groups(id) on delete cascade,
 name varchar(100) not null,
-is_public boolean not null default true,
+is_public boolean not null default false,
 list_token varchar(100) unique,
 check ((user_id is not null and group_id is null) or (user_id is null and group_id is not null))
 );
+
+ALTER TABLE lists
+ALTER COLUMN is_public SET DEFAULT false;
 
 create table list_movies (
 list_id int not null references lists(id) on delete cascade,
@@ -70,13 +73,29 @@ movie_id int not null references movies(id) on delete cascade,
 primary key (list_id, movie_id)
 );
 
+create table group_threads (
+id serial primary key,
+group_id int not null references groups(id) on delete cascade,
+movie_id int not null references movies(id) on delete cascade,
+created_at timestamp not null default current_timestamp,
+unique (group_id, movie_id),
+unique (group_id, id)
+);
+
 create table group_chat(
 id serial primary key,
 group_id int not null references groups(id) on delete cascade,
 user_id int not null references users(id) on delete cascade,
+thread_id int,
 message text not null,
-sent_time timestamp not null default current_timestamp
+sent_time timestamp not null default current_timestamp,
+constraint group_chat_thread_fk
+    foreign key (group_id, thread_id)
+    references group_threads (group_id, id) on delete cascade
 );
+
+create index group_chat_thread_history_idx
+    on group_chat (group_id, thread_id, id);
 
 create table cinema_info(
 id serial primary key,

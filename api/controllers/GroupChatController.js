@@ -5,6 +5,7 @@ export const sendGroupMessage = async (req, res, next) => {
     try {
         const groupId = Number(req.params.id)
         const message = req.body?.message
+        const threadId = req.body?.threadId ?? null
 
         if (
             !/^[1-9]\d*$/.test(req.params.id) ||
@@ -26,15 +27,29 @@ export const sendGroupMessage = async (req, res, next) => {
             })
         }
 
+        if (
+            threadId !== null &&
+            (
+                !Number.isInteger(threadId) ||
+                threadId < 1 ||
+                threadId > 2147483647
+            )
+        ) {
+            return res.status(400).json({
+                message: 'Virheellinen keskustelun tunnus.'
+            })
+        }
+
         const savedMessage = await createGroupMessage(
             groupId,
             req.user.id,
-            message.trim()
+            message.trim(),
+            threadId
         )
 
         if (!savedMessage) {
             return res.status(403).json({
-                message: 'Only accepted group members can send messages'
+                message: 'Viestin lähetys ei ole sallittu. Tarkista ryhmäjäsenyys ja keskustelun kuuluminen ryhmään.'
             })
         }
 
@@ -74,7 +89,24 @@ export const getGroupChat = async (req, res, next) => {
                 message: 'Invalid message ID'
             })
         }
+        const rawThreadId = req.query.threadId
+        const threadId = rawThreadId === undefined
+            ? null
+            : Number(rawThreadId)
 
+        if (
+            rawThreadId !== undefined &&
+            (
+                typeof rawThreadId !== 'string' ||
+                !/^[1-9]\d*$/.test(rawThreadId) ||
+                !Number.isSafeInteger(threadId) ||
+                threadId > 2147483647
+            )
+        ) {
+            return res.status(400).json({
+                message: 'Virheellinen keskustelun tunnus.'
+            })
+        }
         const group = await getOneGroup(groupId, req.user.id)
 
         if (!group) {
@@ -89,7 +121,12 @@ export const getGroupChat = async (req, res, next) => {
             })
         }
 
-        const messages = await getGroupMessages(groupId, req.user.id, lastMessageId)
+        const messages = await getGroupMessages(
+            groupId,
+            req.user.id,
+            lastMessageId,
+            threadId
+        )
 
         return res.status(200).json({
             messages

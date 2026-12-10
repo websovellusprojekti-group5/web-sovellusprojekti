@@ -208,6 +208,29 @@
     margin: 0;
 }
 
+.list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.list-share-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--app-primary);
+    border-radius: 8px;
+    background: var(--app-primary);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-share-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .list-delete-button {
     flex-shrink: 0;
     padding: 8px 12px;
@@ -273,6 +296,55 @@
 .profile-page > section > article > time {
     color: var(--app-muted);
     font-size: 14px;
+}
+
+.list-movies {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+}
+
+.list-movie-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.list-movie-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: var(--app-link);
+    text-decoration: none;
+}
+
+.list-movie-link:hover {
+    color: var(--app-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.list-movie-poster {
+    display: block;
+    flex-shrink: 0;
+    width: 56px;
+    height: 84px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--app-bg);
+}
+
+.list-movie-details {
+    display: grid;
+    gap: 2px;
+}
+
+.list-movie-details > span + span {
+    color: var(--app-muted);
+    font-size: 0.9rem;
 }
 
 .profile-review h3 {

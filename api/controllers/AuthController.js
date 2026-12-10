@@ -9,6 +9,41 @@ const cookieOptions = {
     sameSite: 'lax',
     path: '/'
 }
+const idleSeconds = 30 * 60
+const maxSessionSeconds = 24 * 60 * 60
+
+function setAuthCookie(res, user, sessionStartedAt) {
+    const now = Math.floor(Date.now() / 1000)
+    const remaining = sessionStartedAt + maxSessionSeconds - now
+    const expiresIn = Math.min(idleSeconds, remaining)
+
+    if (expiresIn <= 0) {
+        res.clearCookie(cookieName, cookieOptions)
+        return false
+    }
+
+    const token = jwt.sign(
+        {
+            sub: String(user.id),
+            tokenVersion: user.token_version,
+            sessionStartedAt
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn,
+            algorithm: 'HS256',
+            issuer: 'movie-app',
+            audience: 'movie-app-web'
+        }
+    )
+
+    res.cookie(cookieName, token, {
+        ...cookieOptions,
+        maxAge: expiresIn * 1000
+    })
+
+    return true
+}
 
 export const register = async (req, res) => {
     const { username, email, password } = req.body ?? {}
@@ -123,24 +158,7 @@ export const login = async (req, res) => {
                 message: 'Virheellinen sähköposti tai salasana'
             })
         }
-
-        const token = jwt.sign(
-            { sub: String(user.id),
-                 tokenVersion: user.token_version
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: '30m',
-                algorithm: 'HS256',
-                issuer: 'movie-app',
-                audience: 'movie-app-web'
-            }
-        )
-
-        res.cookie(cookieName, token, {
-            ...cookieOptions,
-            maxAge: 30 * 60 * 1000
-        })
+        setAuthCookie(res, user, Math.floor(Date.now() / 1000))
 
         return res.status(200).json({
             message: 'Kirjautuminen onnistui',
@@ -165,4 +183,24 @@ export const logout = (req,res) => {
     return res.status(200).json({
         message: 'Kirjauduttu ulos.'
     })
+}
+
+export const refreshSession = (req, res) => {
+    const renewed = setAuthCookie(
+        res,
+        {
+            id: req.user.id,
+            token_version: req.auth.tokenVersion
+        },
+        req.auth.sessionStartedAt
+    )
+
+    if (!renewed) {
+        return res.status(401).json({
+            code: 'SESSION_INVALID',
+            message: 'Istunto on päättynyt. Kirjaudu uudelleen.'
+        })
+    }
+
+    return res.status(204).end()
 }

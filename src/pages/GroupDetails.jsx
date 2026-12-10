@@ -6,6 +6,7 @@ import './Groups.css'
 import GroupChat from '../components/Groupchat/GroupChat'
 import GroupReviews from '../components/Groups/GroupReviews'
 import MemberActions from '../components/MemberActions'
+import GroupThreads from '../components/Groupchat/GroupThreads'
 import GroupRecommendations from '../components/Groups/GroupRecommendations'
 import GroupLists from '../components/Groups/GroupLists'
 
@@ -25,6 +26,7 @@ function GroupContent({ id }) {
     const [joinRequests, setJoinRequests] = useState([])
     const [requestsError, setRequestsError] = useState('')
     const [activeView, setActiveView] = useState('details')
+    const [selectedThread, setSelectedThread] = useState(null)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -564,7 +566,25 @@ function GroupContent({ id }) {
                 {
                     activeView === 'chat' &&
                     group.membership_status === 'accepted' && (
-                        <GroupChat groupId={id} />
+                        <div>
+                            <GroupThreads
+                                groupId={id}
+                                onSelectThread={setSelectedThread}
+                                canManage={group.can_edit}
+                                onDeleteThread={(threadId) => {
+                                    setSelectedThread(current =>
+                                        current?.id === threadId ? null : current
+                                    )
+                                }}
+                            />
+
+                            <GroupChat
+                                key={`${id}:${selectedThread?.id ?? 'general'}`}
+                                groupId={id}
+                                threadId={selectedThread?.id ?? null}
+                                title={selectedThread?.title ?? 'Yleinen keskustelu'}
+                            />
+                        </div>
                     )
                 }
 
