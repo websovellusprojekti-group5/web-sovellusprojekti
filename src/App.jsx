@@ -19,6 +19,7 @@ import GroupDetails from './pages/GroupDetails'
 import PublicGroups from './pages/PublicGroups'
 import NotFound from './pages/NotFound'
 import Settings from './pages/Settings'
+import SharedList from './pages/SharedList'
 function App() {
 
   return (
@@ -53,6 +54,10 @@ function App() {
             path="/login"
             exact
             element={<Login />}
+          />
+          <Route
+            path="/lists/shared/:token"
+            element={<SharedList />}
           />
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Profile />} />

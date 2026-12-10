@@ -208,6 +208,29 @@
     margin: 0;
 }
 
+.list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.list-share-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--app-primary);
+    border-radius: 8px;
+    background: var(--app-primary);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-share-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .list-delete-button {
     flex-shrink: 0;
     padding: 8px 12px;
