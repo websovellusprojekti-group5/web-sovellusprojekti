@@ -11,7 +11,7 @@ function mergeMessages(current, incoming) {
     return [...uniqueMessages.values()].sort((a, b) => a.id - b.id)
 }
 
-export default function GroupChat({ groupId }) {
+export default function GroupChat({ groupId, threadId = null, title = 'Yleinen keskustelu' }) {
     const [messages, setMessages] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -42,8 +42,14 @@ export default function GroupChat({ groupId }) {
 
         async function loadMessages() {
             try {
+                const params = new URLSearchParams({
+                    lastMessageId: String(lastMessageId)
+                })
+                if (threadId !== null) {
+                    params.set('threadId', String(threadId))
+                }
                 const data = await api(
-                    `/groups/${groupId}/messages?lastMessageId=${lastMessageId}`,
+                    `/groups/${groupId}/messages?${params}`,
                     { signal: controller.signal }
                 )
 
@@ -85,7 +91,7 @@ export default function GroupChat({ groupId }) {
             controller.abort()
             clearTimeout(timer)
         }
-    }, [groupId])
+    }, [groupId, threadId])
 
     async function handleSend(event) {
         event.preventDefault()
@@ -99,7 +105,7 @@ export default function GroupChat({ groupId }) {
         try {
             const data = await api(`/groups/${groupId}/messages`, {
                 method: 'POST',
-                body: JSON.stringify({ message: messageText.trim() })
+                body: JSON.stringify({ message: messageText.trim(), threadId })
             })
             setMessages(previous => mergeMessages(previous, [data.message]))
             setMessageText('')
@@ -112,7 +118,7 @@ export default function GroupChat({ groupId }) {
 
     return (
         <section className="group-chat">
-            <h2>Ryhmän chat</h2>
+            <h2>{title}</h2>
 
             {loading && <p role="status">Ladataan viestejä...</p>}
             {error && <p role="alert">{error}</p>}
