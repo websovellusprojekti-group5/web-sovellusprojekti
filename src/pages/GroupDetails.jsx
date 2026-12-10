@@ -540,6 +540,12 @@ function GroupContent({ id }) {
                             <GroupThreads
                                 groupId={id}
                                 onSelectThread={setSelectedThread}
+                                canManage={group.can_edit}
+                                onDeleteThread={(threadId) => {
+                                    setSelectedThread(current =>
+                                        current?.id === threadId ? null : current
+                                    )
+                                }}
                             />
 
                             <GroupChat

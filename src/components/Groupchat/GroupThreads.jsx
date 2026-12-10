@@ -2,11 +2,39 @@ import { useEffect, useState } from "react";
 import MovieDiscussionPicker from './MovieDiscussionPicker'
 import { api } from '../../api.js'
 
-export default function GroupThreads({ groupId, onSelectThread }) {
+export default function GroupThreads({ groupId, onSelectThread, canManage = false, onDeleteThread }) {
     const [threads, setThreads] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [creating, setCreating] = useState(false)
+    const [deletingId, setDeletingId] = useState(null)
+
+    async function handleDeleteThread(thread) {
+        if (deletingId !== null) return
+
+        if (!window.confirm(
+            `Poistetaanko keskustelu "${thread.title}" ja kaikki sen viestit?`
+        )) return
+
+        setDeletingId(thread.id)
+        setError('')
+
+        try {
+            await api(`/groups/${groupId}/threads/${thread.id}`, {
+                method: 'DELETE'
+            })
+
+            setThreads(previous =>
+                previous.filter(item => item.id !== thread.id)
+            )
+
+            onDeleteThread?.(thread.id)
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setDeletingId(null)
+        }
+    }
 
     useEffect(() => {
         const controller = new AbortController()
@@ -92,13 +120,37 @@ export default function GroupThreads({ groupId, onSelectThread }) {
             )}
             <ul aria-label="Elokuvakohtaiset keskustelut">
                 {threads.map(thread => (
-                    <li key={thread.id}>
+                    <li className="group-thread-row" key={thread.id}>
                         <button
+                            className="discussion-movie-result"
                             type="button"
                             onClick={() => onSelectThread(thread)}
                         >
-                            {thread.title}
+                            {thread.poster_path && (
+                                <img
+                                    className="discussion-movie-poster"
+                                    src={`https://image.tmdb.org/t/p/w185${thread.poster_path}`}
+                                    alt=""
+                                    loading="lazy"
+                                    width="36"
+                                    height="54"
+                                />
+                            )}
+                            <span className="discussion-movie-title">
+                                {thread.title}
+                            </span>
                         </button>
+                        {canManage && (
+                            <button
+                                className="group-thread-delete"
+                                type="button"
+                                disabled={deletingId !== null}
+                                onClick={() => handleDeleteThread(thread)}
+                                aria-label={`Poista keskustelu: ${thread.title}`}
+                            >
+                                {deletingId === thread.id ? 'Poistetaan...' : 'Poista'}
+                            </button>
+                        )}
                     </li>
                 ))}
             </ul>

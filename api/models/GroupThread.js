@@ -51,3 +51,22 @@ export const ensureThreadMovie = async (movie) => {
 
     return result.rows[0]
 }
+export const deleteGroupThread = async (groupId, threadId, userId) => {
+    const result = await pool.query(
+        `DELETE FROM group_threads gt
+         WHERE gt.group_id = $1
+           AND gt.id = $2
+           AND EXISTS (
+               SELECT 1
+               FROM group_members gm
+               WHERE gm.group_id = gt.group_id
+                 AND gm.user_id = $3
+                 AND gm.role = 'owner'
+                 AND gm.request_status = 'accepted'
+           )
+         RETURNING gt.id`,
+        [groupId, threadId, userId]
+    )
+
+    return result.rows[0]
+}

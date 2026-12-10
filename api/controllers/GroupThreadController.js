@@ -1,6 +1,7 @@
 import { getGroupThreads, createGroupThread, ensureThreadMovie } from '../models/GroupThread.js'
 import { getOneGroup } from '../models/Group.js'
 import { fetchTmdb } from '../routes/tmdbRouter.js'
+import { deleteGroupThread } from '../models/GroupThread.js'
 
 export const listGroupThreads = async (req, res, next) => {
     try {
@@ -103,6 +104,38 @@ export const postGroupThread = async (req, res, next) => {
         const thread = await createGroupThread(groupId, savedMovie.id)
 
         return res.status(200).json({ thread })
+    } catch (error) {
+        next(error)
+    }
+}
+export const removeGroupThread = async (req, res, next) => {
+    const groupId = Number(req.params.id)
+    const threadId = Number(req.params.threadId)
+
+    if (
+        ![groupId, threadId].every(
+            id => Number.isInteger(id) && id > 0 && id <= 2147483647
+        )
+    ) {
+        return res.status(400).json({
+            message: 'Virheellinen ryhmän tai keskustelun tunnus.'
+        })
+    }
+
+    try {
+        const deleted = await deleteGroupThread(
+            groupId,
+            threadId,
+            req.user.id
+        )
+
+        if (!deleted) {
+            return res.status(404).json({
+                message: 'Keskustelua ei löydy tai sinulla ei ole poisto-oikeutta.'
+            })
+        }
+
+        return res.status(204).end()
     } catch (error) {
         next(error)
     }

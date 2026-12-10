@@ -14,7 +14,7 @@ import { postGroup,
         removeMember, 
         getMemberReviews,
         promoteMember } from '../controllers/GroupController.js'
-import { listGroupThreads, postGroupThread } from '../controllers/GroupThreadController.js'
+import { listGroupThreads, postGroupThread, removeGroupThread } from '../controllers/GroupThreadController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { sendGroupMessage, getGroupChat } from '../controllers/GroupChatController.js'
 
@@ -39,4 +39,5 @@ router.patch('/:id/members/:userId/role', requireAuth, promoteMember)
 router.delete('/:id/members/:userId', requireAuth, removeMember)
 router.get('/:id/threads', requireAuth, listGroupThreads)
 router.post('/:id/threads', requireAuth, postGroupThread)
+router.delete('/:id/threads/:threadId', requireAuth, removeGroupThread)
 export default router

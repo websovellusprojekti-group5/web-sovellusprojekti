@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: clamp(360px, 52dvh, 600px);
+  height: clamp(420px, 65dvh, 800px);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
@@ -107,7 +107,7 @@
 /* The existing wrapper contains the conversation list and the chat. */
 .group-details-page div:has(> .group-chat) {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
   margin-top: 24px;
@@ -258,6 +258,33 @@
   object-fit: cover;
   border-radius: 6px;
   background: var(--app-bg);
+}
+
+.group-details-page div:has(> .group-chat) .group-thread-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.group-details-page div:has(> .group-chat) .group-thread-row .discussion-movie-result {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-details-page div:has(> .group-chat) .group-thread-row .group-thread-delete {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 8px;
+  border-color: var(--app-danger);
+  background: #422e32;
+  color: #ffb4ba;
+  font-size: 0.75rem;
+}
+
+.group-details-page div:has(> .group-chat) .group-thread-row .group-thread-delete:hover:not(:disabled) {
+  border-color: var(--app-danger);
+  background: #60363d;
+  color: #fff;
 }
 
 .discussion-movie-no-poster {
