@@ -83,3 +83,25 @@ export async function addMovieToGroupList(userId, listId, movie) {
     client.release()
   }
 }
+export async function removeMovieFromGroupList(userId, listId, tmdbId) {
+    const result = await pool.query(
+        `DELETE FROM list_movies lm
+     USING movies m, lists l
+     WHERE lm.movie_id = m.id
+       AND lm.list_id = l.id
+       AND l.id = $2
+       AND m.tmdb_id = $3
+       AND EXISTS (
+         SELECT 1
+         FROM group_members gm
+         WHERE gm.group_id = l.group_id
+           AND gm.user_id = $1
+           AND gm.role = 'owner'
+           AND gm.request_status = 'accepted'
+       )
+     RETURNING lm.movie_id`,
+        [userId, listId, tmdbId]
+    )
+
+    return result.rowCount > 0
+}

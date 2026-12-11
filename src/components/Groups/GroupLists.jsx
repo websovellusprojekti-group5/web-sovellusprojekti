@@ -8,6 +8,8 @@ export default function GroupLists({ groupId, canEdit }) {
     const [name, setName] = useState('')
     const [saving, setSaving] = useState(false)
     const [createError, setCreateError] = useState('')
+    const [selectedList, setSelectedList] = useState('')
+    const [message, setMessage] = useState('')
 
 
     useEffect(() => {
@@ -32,6 +34,7 @@ export default function GroupLists({ groupId, canEdit }) {
 
         setSaving(true)
         setCreateError('')
+        setMessage('')
 
         try {
             const data = await api(`/groups/${groupId}/lists`, {
@@ -41,6 +44,8 @@ export default function GroupLists({ groupId, canEdit }) {
 
             setLists(current => [{ ...data.list, movies: [] }, ...current])
             setName('')
+            setSelectedList(String(data.list.id))
+            setMessage('Lista luotu.')
         } catch (error) {
             setCreateError(error.message)
         } finally {
@@ -48,11 +53,47 @@ export default function GroupLists({ groupId, canEdit }) {
         }
     }
 
+    function handleRemove(listId, movieId) {
+        if (saving) return
+        setSaving(true)
+        setError('')
+
+        api(`/movies/${movieId}/group-lists/${listId}`, { method: 'DELETE' })
+            .then(() => api(`/groups/${groupId}/lists`))
+            .then(data => setLists(data.lists))
+            .catch(error => setError(error.message))
+            .finally(() => setSaving(false))
+    }
+
     return (
         <section>
             <h2>Ryhmän listat</h2>
 
-            {canEdit && lists !== null && (
+            {lists !== null && (
+                <>
+                    <label htmlFor="group-list-select">Valitse lista</label>
+                    <select
+                        id="group-list-select"
+                        value={selectedList}
+                        disabled={saving}
+                        onChange={event => {
+                            setSelectedList(event.target.value)
+                            setCreateError('')
+                            setMessage('')
+                        }}
+                    >
+                        <option value="">Valitse lista…</option>
+                        {lists.map(list => (
+                            <option key={list.id} value={String(list.id)}>
+                                {list.name}
+                            </option>
+                        ))}
+                        {canEdit && <option value="new">+ Luo uusi lista</option>}
+                    </select>
+                </>
+            )}
+
+            {canEdit && selectedList === 'new' && lists !== null && (
                 <form onSubmit={handleCreate}>
                     <label htmlFor="group-list-name">Uuden listan nimi</label>
                     <input
@@ -69,25 +110,35 @@ export default function GroupLists({ groupId, canEdit }) {
                     {createError && <p role="alert">{createError}</p>}
                 </form>
             )}
-
+            {message && <p role="status">{message}</p>}
             {error && <p role="alert">{error}</p>}
             {!error && lists === null && <p>Ladataan listoja…</p>}
             {lists?.length === 0 && <p>Ryhmässä ei ole vielä listoja.</p>}
 
-            {lists?.map(list => (
+            {lists?.filter(list => String(list.id) === selectedList).map(list => (
                 <article key={list.id}>
-                    <h3>{list.name}</h3>
 
                     {list.movies.length === 0 && (
                         <p>Listalla ei ole vielä elokuvia.</p>
                     )}
 
-                    <div className="movie-grid">
+                    <div className="movie-grid group-list-movies">
                         {list.movies.map(movie => (
-                            <Moviecard
-                                key={movie.tmdb_id}
-                                movie={{ ...movie, id: movie.tmdb_id }}
-                            />
+                            <div key={movie.tmdb_id}>
+                                <Moviecard movie={{ ...movie, id: movie.tmdb_id }} />
+
+                                {canEdit && (
+                                    <button
+                                        type="button"
+                                        className="list-movie-remove-button"
+                                        aria-label={`Poista ${movie.title} listalta`}
+                                        disabled={saving}
+                                        onClick={() => handleRemove(list.id, movie.tmdb_id)}
+                                    >
+                                        ×
+                                    </button>
+                                )}
+                            </div>
                         ))}
                     </div>
                 </article>

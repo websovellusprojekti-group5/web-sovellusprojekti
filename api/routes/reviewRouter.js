@@ -8,7 +8,10 @@ import {
   removeMovieFromUserList,
   removeMovieFromFavorites
 } from '../models/Favorite.js'
-import { addMovieToGroupList } from '../models/GroupList.js'
+import {
+  addMovieToGroupList,
+  removeMovieFromGroupList
+} from '../models/GroupList.js'
 
 const router = express.Router()
 
@@ -242,6 +245,24 @@ router.post('/:movieId/group-lists/:listId', requireAuth, async (req, res, next)
     res.status(added ? 201 : 200).json({ added })
   } catch (error) {
     handleTmdbError(error, res, next)
+  }
+})
+
+router.delete('/:movieId/group-lists/:listId', requireAuth, async (req, res, next) => {
+  try {
+    const removed = await removeMovieFromGroupList(
+      req.user.id, req.listId, req.movieId
+    )
+
+    if (!removed) {
+      return res.status(404).json({
+        message: 'Elokuvaa ei löydy listalta tai sinulla ei ole poisto-oikeutta.'
+      })
+    }
+
+    res.json({ removed })
+  } catch (error) {
+    next(error)
   }
 })
 
