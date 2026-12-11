@@ -52,34 +52,49 @@ export default function GroupReviews({ groupId }) {
 
       <ul className="group-review-list">
         {reviews.map(review => (
-          <li key={review.id}>
-            <article>
-              <h3>
-                <Link to={`/movies/${review.tmdb_id}`}>
-                  {review.title}
-                </Link>
-              </h3>
+         <li key={review.id}>
+  <article>
+    {review.poster_path && (
+      <Link
+        className="group-review-poster"
+        to={`/movies/${review.tmdb_id}`}
+      >
+        <img
+          src={`https://image.tmdb.org/t/p/w185${review.poster_path}`}
+          alt={review.title}
+          loading="lazy"
+        />
+      </Link>
+    )}
 
-              <p>{review.username}</p>
+    <div className="group-review-content">
+      <h3>
+        <Link to={`/movies/${review.tmdb_id}`}>
+          {review.title}
+        </Link>
+      </h3>
 
-              <p aria-label={`${review.rating} / 5 tähteä`}>
-                <span className="group-review-stars" aria-hidden="true">
-                  {'★'.repeat(review.rating)}
-                  {'☆'.repeat(5 - review.rating)}
-                </span>
-              </p>
+      <p>{review.username}</p>
 
-              <time dateTime={review.created_at}>
-                {new Date(review.created_at).toLocaleString('fi-FI')}
-              </time>
+      <p aria-label={`${review.rating} / 5 tähteä`}>
+        <span className="group-review-stars" aria-hidden="true">
+          {'★'.repeat(review.rating)}
+          {'☆'.repeat(5 - review.rating)}
+        </span>
+      </p>
 
-              {review.comment && (
-                <p className="group-review-comment">
-                  {review.comment}
-                </p>
-              )}
-            </article>
-          </li>
+      <time dateTime={review.created_at}>
+        {new Date(review.created_at).toLocaleString('fi-FI')}
+      </time>
+
+      {review.comment && (
+        <p className="group-review-comment">
+          {review.comment}
+        </p>
+      )}
+    </div>
+  </article>
+</li>
         ))}
       </ul>
     </section>
