@@ -1,6 +1,7 @@
 import argon2 from 'argon2'
 import { createUser, findUserByEmail } from '../models/User.js'
 import jwt from 'jsonwebtoken'
+import { loginAttemptKey, loginAttemptLimiter } from '../middleware/loginLimiters.js'
 
 const cookieName = 'auth'
 const cookieOptions = {
@@ -158,6 +159,7 @@ export const login = async (req, res) => {
                 message: 'Virheellinen sähköposti tai salasana'
             })
         }
+        await loginAttemptLimiter.resetKey(loginAttemptKey(req))
         setAuthCookie(res, user, Math.floor(Date.now() / 1000))
 
         return res.status(200).json({
