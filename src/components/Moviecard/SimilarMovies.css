@@ -1,0 +1,28 @@
+.similar-movies {
+  margin: 32px 0;
+}
+
+.similar-movies-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.similar-movies .movie-card {
+  max-width: 140px;
+}
+
+.similar-movies .movie-card h2 {
+  font-size: 0.9rem;
+}
+
+.similar-movies .movie-card p {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .similar-movies-grid {
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 12px;
+  }
+}
