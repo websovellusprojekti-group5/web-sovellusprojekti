@@ -15,6 +15,7 @@ export default function Login() {
       event.target.password.value)
       navigate('/', {replace: true})
     } catch (error){
+      if (error.code === 'SESSION_CHANGE_IN_PROGRESS') return
       setError(error.message)
     }
   }
