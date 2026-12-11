@@ -7,7 +7,6 @@ import './Search.css'
 const categories = [
   { key: 'movies', label: 'Elokuvat' },
   { key: 'people', label: 'Henkilöt' },
-  { key: 'keywords', label: 'Avainsanat' }
 ]
 
 const emptyResults = {
@@ -100,7 +99,7 @@ export default function Search() {
     <section className="search-page" aria-label="Elokuvahaku">
       <h1>Haku</h1>
       {query && <h2>Hakutulokset: {query}</h2>}
-      {!query && <p>Hae elokuvia, henkilöitä tai avainsanoja.</p>}
+      {!query && <p>Hae elokuvia, henkilöitä.</p>}
       {loading && <p role="status">Haetaan tuloksia…</p>}
       {error && <p role="alert">{error}</p>}
 
