@@ -15,10 +15,10 @@ export default function SimilarMovies({ movieId }) {
         const controller = new AbortController()
         setResult({ movieId, movies: [], loading: true, error: '' })
 
-        api(`/tmdb/movie/${movieId}/similar`, { signal: controller.signal })
+        api(`/tmdb/movie/${movieId}/recommendations`, { signal: controller.signal })
             .then(data => {
                 if (!Array.isArray(data.results)) {
-                    throw new Error('Samankaltaisten elokuvien vastauksessa oli virhe.')
+                    throw new Error('Elokuvasuositusten vastauksessa oli virhe.')
                 }
 
                 const movies = data.results
@@ -35,7 +35,7 @@ export default function SimilarMovies({ movieId }) {
                         movieId,
                         movies: [],
                         loading: false,
-                        error: error.message || 'Samankaltaisten elokuvien hakeminen epäonnistui.'
+                        error: error.message || 'Elokuvasuositusten hakeminen epäonnistui.'
                     })
                 }
             })
@@ -46,15 +46,15 @@ export default function SimilarMovies({ movieId }) {
     if (result.movieId !== movieId || result.loading) {
         return (
             <section className="similar-movies" aria-labelledby="similar-movies-heading">
-                <h2 id="similar-movies-heading">Samankaltaiset elokuvat</h2>
-                <p role="status">Haetaan samankaltaisia elokuvia…</p>
+                <h2 id="similar-movies-heading">Elokuvasuositukset</h2>
+                <p role="status">Haetaan elokuvasuosituksia…</p>
             </section>
         )
     }
 
     return (
         <section className="similar-movies" aria-labelledby="similar-movies-heading">
-            <h2 id="similar-movies-heading">Samankaltaiset elokuvat</h2>
+            <h2 id="similar-movies-heading">Elokuvasuositukset</h2>
 
             {result.error ? (
                 <p role="alert">{result.error}</p>
@@ -65,7 +65,7 @@ export default function SimilarMovies({ movieId }) {
                     ))}
                 </div>
             ) : (
-                <p>Samankaltaisia elokuvia ei löytynyt.</p>
+                <p>Sopivia elokuvasuosituksia ei löytynyt.</p>
             )}
         </section>
     )
