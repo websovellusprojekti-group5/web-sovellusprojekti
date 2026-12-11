@@ -6,11 +6,16 @@ import { api } from '../api'
 import './MovieDetails.css'
 import MovieReviews from '../components/Reviews/MovieReviews'
 import RecommendMovie from '../components/Groups/RecommendMovie'
+import SimilarMovies from '../components/Moviecard/SimilarMovies'
 
 export default function MovieDetails() {
     const { id } = useParams()
     const { user, loading: authLoading } = useAuth()
     const userId = user?.id
+
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [id])
 
     const [result, setResult] = useState({
         id: null,
@@ -422,7 +427,8 @@ export default function MovieDetails() {
                     </div>
                 </article>
             )}
-            {!loading && !error && movie && <MovieReviews key={id} movieId={id} />}
+            {!loading && !error && movie && <SimilarMovies key={`similar-${id}`} movieId={id} />}
+            {!loading && !error && movie && <MovieReviews key={`reviews-${id}`} movieId={id} />}
             {!loading && !error && movie && !authLoading && user && (
   <RecommendMovie
     key={`${user.id}-${id}`}
