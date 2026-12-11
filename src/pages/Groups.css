@@ -128,20 +128,27 @@ main .member-name:hover:not(:disabled) {
     box-shadow: 0 6px 18px rgb(0 0 0 / 25%);
 }
 
-main .member-actions-panel button {
+main .member-actions-panel button,
+main .member-actions-panel a {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
     justify-content: flex-start;
     padding: 10px;
     background: transparent;
     color: var(--app-text);
     text-align: left;
+    text-decoration: none;
+    border-radius: 8px;
 }
 
 main .member-actions-panel .member-action-danger {
     color: var(--app-danger);
 }
 
-main .member-actions-panel button:hover:not(:disabled) {
+main .member-actions-panel button:hover:not(:disabled),
+main .member-actions-panel a:hover,
+main .member-actions-panel a:focus-visible {
     background: var(--app-surface-hover);
     box-shadow: none;
 }
