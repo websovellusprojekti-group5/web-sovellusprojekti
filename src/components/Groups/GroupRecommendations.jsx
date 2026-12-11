@@ -136,6 +136,7 @@ export default function GroupRecommendations({ groupId, user, isMember, canManag
                   {canDelete(recommendation) && (
                     <button
                       type="button"
+                      className="recommendation-delete"
                       disabled={loading || deletingId !== null}
                       onClick={() => handleDelete(recommendation)}
                     >
