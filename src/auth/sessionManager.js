@@ -66,7 +66,9 @@ export function createSessionManager(request, setUser) {
 
     async function changeSession(path, options, userFromResponse = false) {
         if (changing) {
-            throw new Error('Kirjautumiseen liittyvä toiminto on jo kesken.')
+            const error = new Error('Session change already in progress')
+            error.code = 'SESSION_CHANGE_IN_PROGRESS'
+            throw error
         }
         changing = true
         invalidate()
