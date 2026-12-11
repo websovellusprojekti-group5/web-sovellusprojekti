@@ -87,3 +87,26 @@
     flex-direction: column;
   }
 }
+
+.group-recommendations .recommendation-delete {
+  display: flex;
+  width: fit-content;
+  margin-top: 14px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--app-danger);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-danger);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.group-recommendations .recommendation-delete:hover:not(:disabled) {
+  background: rgb(248 113 113 / 12%);
+  box-shadow: none;
+}
+
+.group-recommendations .recommendation-delete:focus-visible {
+  outline-color: var(--app-danger);
+}
