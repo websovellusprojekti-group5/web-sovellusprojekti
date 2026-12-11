@@ -21,6 +21,7 @@ const [removingMovieKey, setRemovingMovieKey] = useState(null)
 const [removeMovieError, setRemoveMovieError] = useState('')
 const [sharingListId, setSharingListId] = useState(null)
 const [sharingError, setSharingError] = useState('')
+const [copiedToken, setCopiedToken] = useState(null)
 
 const targetUserId = userId ?? user?.id
 const isOwnProfile = user && String(targetUserId) === String(user.id)
@@ -109,14 +110,19 @@ async function handleDeleteList(list) {
 async function copyShareUrl(listToken) {
     const shareUrl = `${window.location.origin}/lists/shared/${listToken}`
 
+    setCopiedToken(null)
+    setSharingError('')
+
     try {
         await navigator.clipboard.writeText(shareUrl)
+        setCopiedToken(listToken)
     } catch {
-        setSharingError(`Jakolinkki: ${shareUrl}`)
+        setSharingError(`Kopiointi epäonnistui. Jakolinkki: ${shareUrl}`)
     }
 }
 
 async function handleToggleSharing(list) {
+    setCopiedToken(null)
     setSharingListId(list.id)
     setSharingError('')
 
@@ -134,9 +140,6 @@ async function handleToggleSharing(list) {
             )
         )
 
-        if (data.list.is_public && data.list.list_token) {
-            await copyShareUrl(data.list.list_token)
-        }
     } catch (error) {
         setSharingError(error.message || 'Listan jakamisen muuttaminen epäonnistui.')
     } finally {
@@ -233,6 +236,7 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                                                 >
                                                     Kopioi linkki
                                                 </button>
+                                        
                                                 <button
                                                     type="button"
                                                     className="list-share-button"
@@ -265,6 +269,14 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                                     </div>
                                 )}
                             </div>
+                            {isOwnProfile &&
+                            list.is_public &&
+                            copiedToken === list.list_token && (
+                            <p role="status" className="list-copy-message">
+                            Linkki kopioitu!
+                            </p>
+                            )}
+
                             {list.movies.length === 0 ? (
                                 <p>Lista on vielä tyhjä.</p>
                             ) : (
