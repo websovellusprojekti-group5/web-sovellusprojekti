@@ -11,6 +11,17 @@ export default function MovieDiscussionPicker({
     const [error, setError] = useState('')
     const [searched, setSearched] = useState(false)
 
+    function handleQueryChange(event) {
+        const value = event.target.value
+        setQuery(value)
+
+        if (!value.trim()) {
+            setMovies([])
+            setError('')
+            setSearched(false)
+        }
+    }
+
     async function handleSearch(event) {
         event.preventDefault()
         if (!query.trim() || loading || disabled) return
@@ -46,7 +57,7 @@ export default function MovieDiscussionPicker({
                         id="thread-movie-search"
                         type="search"
                         value={query}
-                        onChange={event => setQuery(event.target.value)}
+                        onChange={handleQueryChange}
                         disabled={loading || disabled}
                         placeholder="Esimerkiksi Batman"
                     />
