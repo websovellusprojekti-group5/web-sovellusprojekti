@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 
 
 
@@ -47,6 +48,18 @@ export default function MemberActions({ member, canManage, onPromote, onRemove, 
 
     {open && (
         <div className="member-actions-panel">
+            <Link
+                to={`/users/${member.id}/lists`}
+                onClick={() => setOpen(false)}
+            >
+                Näytä listat
+            </Link>
+            <Link
+                to={`/users/${member.id}/reviews`}
+                onClick={() => setOpen(false)}
+            >
+                Näytä arvostelut
+            </Link>
             {canPromote && (
                 <button type="button" 
                 disabled={disabled}
@@ -70,9 +83,6 @@ export default function MemberActions({ member, canManage, onPromote, onRemove, 
                 </button>
             )}
 
-            {!canRemove && !canPromote && (
-                <p>Ei toimintoja.</p>
-            )}
         </div>
     )}
     </div>
