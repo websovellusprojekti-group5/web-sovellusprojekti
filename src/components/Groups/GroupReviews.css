@@ -32,3 +32,25 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.group-review-list article {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.group-review-poster {
+  flex: 0 0 90px;
+}
+
+.group-review-poster img {
+  display: block;
+  width: 90px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.group-review-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

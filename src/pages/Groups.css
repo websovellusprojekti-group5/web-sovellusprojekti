@@ -210,3 +210,16 @@ main .member-actions-panel button:hover:not(:disabled) {
     margin-top: 0;
     padding-top: 0;
 }
+
+.movie-grid.group-list-movies {
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 20px 14px;
+}
+
+.group-list-movies .movie-card h2 {
+  font-size: 0.85rem;
+}
+
+.group-list-movies .movie-card p {
+  font-size: 0.75rem;
+}

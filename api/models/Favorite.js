@@ -64,7 +64,7 @@ export async function isMovieFavorited(userId, tmdbId) {
   return result.rows[0].is_favorite
 }
 
-async function insertMovieIntoList(client, listId, movie) {
+export async function insertMovieIntoList(client, listId, movie) {
   const result = await client.query(
     `WITH saved_movie AS (
        INSERT INTO movies (tmdb_id, title, overview, release_date, poster_path)

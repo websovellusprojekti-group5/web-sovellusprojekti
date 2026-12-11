@@ -184,7 +184,10 @@ export const getUserGroups = async (userId) => {
             JOIN group_members gm ON gm.group_id = g.id
             WHERE gm.user_id = $1
                 AND gm.request_status = 'accepted'
-            ORDER BY g.created_at DESC, g.id DESC`,
+            ORDER BY
+                CASE WHEN gm.role = 'owner' THEN 0 ELSE 1 END,
+                g.created_at DESC,
+                g.id DESC`,
         [userId]
     )
     return result.rows
@@ -367,6 +370,7 @@ export const getGroupReviews = async (groupId) => {
             u.username,
             m.tmdb_id,
             m.title,
+            m.poster_path,
             r.rating,
             r.comment,
             r.created_at

@@ -83,6 +83,11 @@ export default function Navbar() {
                         Omat ryhmät
                       </Link>
                     </li>
+                    <li className="nav-item">
+                      <Link className="nav-link" to={`/users/${user.id}/lists`}>
+                        Omat listat
+                      </Link>
+                    </li>
                     <li className="nav-item user-info">
                       <span className="nav-link">
                         {user.username}

@@ -8,6 +8,7 @@ import GroupReviews from '../components/Groups/GroupReviews'
 import MemberActions from '../components/MemberActions'
 import GroupThreads from '../components/Groupchat/GroupThreads'
 import GroupRecommendations from '../components/Groups/GroupRecommendations'
+import GroupLists from '../components/Groups/GroupLists'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -26,6 +27,12 @@ function GroupContent({ id }) {
     const [requestsError, setRequestsError] = useState('')
     const [activeView, setActiveView] = useState('details')
     const [selectedThread, setSelectedThread] = useState(null)
+
+    function changeView(view) {
+        setEditing(false)
+        setError('')
+        setActiveView(view)
+    }
 
     useEffect(() => {
         const controller = new AbortController()
@@ -354,9 +361,9 @@ function GroupContent({ id }) {
                 <nav className="group-view-buttons" aria-label="Ryhmän näkymä">
                     <button
                         type="button"
-                        aria-pressed={activeView === 'details'}
+                        aria-pressed={activeView === 'details' && !editing}
                         disabled={busy}
-                        onClick={() => setActiveView('details')}
+                        onClick={() => changeView('details')}
                     >
                         Ryhmän etusivu
                     </button>
@@ -365,26 +372,37 @@ function GroupContent({ id }) {
                         type="button"
                         aria-pressed={activeView === 'reviews'}
                         disabled={busy}
-                        onClick={() => setActiveView('reviews')}
+                        onClick={() => changeView('reviews')}
                     >
                         Arvostelut
                     </button>
 
                     <button
-                         type="button"
-                         aria-pressed={activeView === 'recommendations'}
+                        type="button"
+                        aria-pressed={activeView === 'recommendations'}
                         disabled={busy}
-                        onClick={() => setActiveView('recommendations')}
+                        onClick={() => changeView('recommendations')}
                     >
                         Suositukset
                     </button>
+
+                    {group.is_member && (
+                        <button
+                            type="button"
+                            aria-pressed={activeView === 'lists'}
+                            disabled={busy}
+                            onClick={() => setActiveView('lists')}
+                        >
+                            Ryhmän listat
+                        </button>
+                    )}
 
                     {group.membership_status === 'accepted' && (
                         <button
                             type="button"
                             aria-pressed={activeView === 'chat'}
                             disabled={busy}
-                            onClick={() => setActiveView('chat')}
+                            onClick={() => changeView('chat')}
                         >
                             Chat
                         </button>
@@ -393,6 +411,7 @@ function GroupContent({ id }) {
                         <div className="group-actions">
                             <button
                                 type="button"
+                                aria-pressed={activeView === 'details' && editing}
                                 onClick={() => {
                                     setActiveView('details')
                                     startEditing()
@@ -539,13 +558,20 @@ function GroupContent({ id }) {
                     )}
 
                 </div>
+                {activeView === 'lists' && group.is_member && (
+                    <GroupLists key={id} groupId={id} canEdit={group.can_edit} />
+                )}
                 {activeView === 'reviews' && (
-                    
+
                     <GroupReviews key={id} groupId={id} />
                 )}
 
                 {activeView === 'recommendations' && (
-                    <GroupRecommendations key={id} groupId={id} />
+                    <GroupRecommendations key={id}
+                     groupId={id}
+                     user={user}
+                     isMember={group.is_member}
+                     canManage={group.can_edit} />
                 )}
 
                 {

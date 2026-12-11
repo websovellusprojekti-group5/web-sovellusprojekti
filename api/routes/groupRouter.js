@@ -19,8 +19,10 @@ import { requireAuth } from '../middleware/requireAuth.js'
 import { sendGroupMessage, getGroupChat } from '../controllers/GroupChatController.js'
 import {
   getRecommendations,
-  postRecommendation
+  postRecommendation,
+  removeRecommendation
 } from '../controllers/GroupRecommendationController.js'
+import { postGroupList, getLists } from '../controllers/GroupListController.js'
 
 const router = express.Router()
 
@@ -30,6 +32,7 @@ router.get('/memberships', requireAuth, getMembershipGroups)
 router.get('/:id', requireAuth, getGroup)
 router.get('/:id/recommendations', requireAuth, getRecommendations)
 router.post('/:id/recommendations', requireAuth, postRecommendation)
+router.delete('/:id/recommendations/:recommendationId', requireAuth, removeRecommendation)
 router.post('/', requireAuth, postGroup)
 router.patch('/:id', requireAuth, patchGroup)
 router.delete('/:id', requireAuth, removeGroup)
@@ -43,6 +46,8 @@ router.get('/:id/messages', requireAuth, getGroupChat)
 router.get('/:id/reviews', requireAuth, getMemberReviews)
 router.patch('/:id/members/:userId/role', requireAuth, promoteMember)
 router.delete('/:id/members/:userId', requireAuth, removeMember)
+router.post('/:id/lists', requireAuth, postGroupList)
+router.get('/:id/lists', requireAuth, getLists)
 router.get('/:id/threads', requireAuth, listGroupThreads)
 router.post('/:id/threads', requireAuth, postGroupThread)
 router.delete('/:id/threads/:threadId', requireAuth, removeGroupThread)

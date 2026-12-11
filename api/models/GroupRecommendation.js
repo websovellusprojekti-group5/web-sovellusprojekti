@@ -82,3 +82,26 @@ export async function createGroupRecommendation(groupId, userId, movie, comment 
     client.release()
   }
 }
+
+export async function deleteGroupRecommendation(groupId, recommendationId, userId) {
+  const result = await pool.query(
+    `DELETE FROM group_recommendations gr
+    WHERE gr.group_id = $1
+      AND gr.id = $2
+      AND EXISTS (
+        SELECT 1
+        FROM group_members gm
+        WHERE gm.group_id = gr.group_id
+          AND gm.user_id = $3
+          AND gm.request_status = 'accepted'
+          AND (
+            gr.user_id = $3
+            OR gm.role = 'owner'
+            )
+          )
+        RETURNING gr.id`,
+        [groupId, recommendationId, userId]
+  )
+
+  return result.rows[0]
+}
