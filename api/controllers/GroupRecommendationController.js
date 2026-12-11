@@ -1,7 +1,8 @@
 import { getOneGroup } from '../models/Group.js'
 import {
   getGroupRecommendations,
-  createGroupRecommendation
+  createGroupRecommendation,
+  deleteGroupRecommendation
 } from '../models/GroupRecommendation.js'
 
 function validId(value) {
@@ -135,6 +136,34 @@ export async function postRecommendation(req, res, next) {
       })
     }
 
+    next(error)
+  }
+}
+
+export async function removeRecommendation(req, res, next) {
+  const { id, recommendationId } = req.params
+
+  if (!validId(id) || !validId(recommendationId)) {
+    return res.status(400).json({
+      message: 'Virheellinen ryhmän tai suosituksen tunnus.'
+    })
+  }
+
+  try {
+    const recommendation = await deleteGroupRecommendation(
+      Number(id),
+      Number(recommendationId),
+      req.user.id
+    )
+
+    if (!recommendation) {
+      return res.status(404).json({
+        message: 'Suositusta ei löydy tai sinulla ei ole poisto-oikeutta'
+      })
+    }
+
+    return res.status(204).end()
+  } catch (error) {
     next(error)
   }
 }

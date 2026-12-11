@@ -33,6 +33,27 @@ export async function fetchTmdb(path, params = {}) {
 router.use('/search', tmdbSearchRouter)
 router.use('/dropdown', dropdownMoviesRouter)
 router.use('/', movieRouter)
+router.get('/movie/:id/similar', async (req, res, next) => {
+  const movieId = req.params.id
+
+  if (!/^[1-9]\d*$/.test(movieId) || Number(movieId) > 2147483647) {
+    return res.status(400).json({ error: 'Invalid movie ID' })
+  }
+
+  try {
+    const data = await fetchTmdb(`movie/${movieId}/similar`, {
+      language: 'fi-FI'
+    })
+
+    res.json(data)
+  } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ error: error.message })
+    }
+    next(error)
+  }
+})
+
 router.get('/trending/', async (req, res, next) => {
   try {
     const data = await fetchTmdb('trending/movie/week', {

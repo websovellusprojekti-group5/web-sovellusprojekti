@@ -97,10 +97,34 @@ constraint group_chat_thread_fk
 create index group_chat_thread_history_idx
     on group_chat (group_id, thread_id, id);
 
+create table if not exists public.group_recommendations (
+    id serial primary key,
+    group_id integer not null
+        references public.groups(id) on delete cascade,
+    user_id integer not null
+        references public.users(id) on delete cascade,
+    movie_id integer not null
+        references public.movies(id) on delete cascade,
+    comment text not null default ''
+        check (char_length(comment) <= 2000),
+    created_at timestamptz not null default now(),
+    unique (group_id, user_id, movie_id)
+);
+
 create table cinema_info(
 id serial primary key,
 movie_id int not null references movies(id) on delete cascade,
 cinema_name varchar(50) not null,
 movie_time timestamp not null,
 location varchar(50) not null
+);
+
+CREATE TABLE group_recommendations (
+    id serial PRIMARY KEY,
+    group_id integer NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    movie_id integer NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+    comment text NOT NULL DEFAULT '',
+    created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (group_id, user_id, movie_id)
 );

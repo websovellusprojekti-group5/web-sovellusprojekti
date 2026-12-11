@@ -28,6 +28,12 @@ function GroupContent({ id }) {
     const [activeView, setActiveView] = useState('details')
     const [selectedThread, setSelectedThread] = useState(null)
 
+    function changeView(view) {
+        setEditing(false)
+        setError('')
+        setActiveView(view)
+    }
+
     useEffect(() => {
         const controller = new AbortController()
 
@@ -355,9 +361,9 @@ function GroupContent({ id }) {
                 <nav className="group-view-buttons" aria-label="Ryhmän näkymä">
                     <button
                         type="button"
-                        aria-pressed={activeView === 'details'}
+                        aria-pressed={activeView === 'details' && !editing}
                         disabled={busy}
-                        onClick={() => setActiveView('details')}
+                        onClick={() => changeView('details')}
                     >
                         Ryhmän etusivu
                     </button>
@@ -366,7 +372,7 @@ function GroupContent({ id }) {
                         type="button"
                         aria-pressed={activeView === 'reviews'}
                         disabled={busy}
-                        onClick={() => setActiveView('reviews')}
+                        onClick={() => changeView('reviews')}
                     >
                         Arvostelut
                     </button>
@@ -375,7 +381,7 @@ function GroupContent({ id }) {
                         type="button"
                         aria-pressed={activeView === 'recommendations'}
                         disabled={busy}
-                        onClick={() => setActiveView('recommendations')}
+                        onClick={() => changeView('recommendations')}
                     >
                         Suositukset
                     </button>
@@ -396,7 +402,7 @@ function GroupContent({ id }) {
                             type="button"
                             aria-pressed={activeView === 'chat'}
                             disabled={busy}
-                            onClick={() => setActiveView('chat')}
+                            onClick={() => changeView('chat')}
                         >
                             Chat
                         </button>
@@ -405,6 +411,7 @@ function GroupContent({ id }) {
                         <div className="group-actions">
                             <button
                                 type="button"
+                                aria-pressed={activeView === 'details' && editing}
                                 onClick={() => {
                                     setActiveView('details')
                                     startEditing()
@@ -560,7 +567,11 @@ function GroupContent({ id }) {
                 )}
 
                 {activeView === 'recommendations' && (
-                    <GroupRecommendations key={id} groupId={id} />
+                    <GroupRecommendations key={id}
+                     groupId={id}
+                     user={user}
+                     isMember={group.is_member}
+                     canManage={group.can_edit} />
                 )}
 
                 {
