@@ -350,3 +350,71 @@ main [role="alert"] {
   font-weight: 500;
   color: var(--app-muted);
 }
+
+.movie-pagination {
+  width: 100%;
+  max-width: 420px;
+  margin: 24px auto;
+}
+
+.movie-pagination-status {
+  margin: 0 0 12px;
+  color: #b8caca;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.movie-pagination-status strong {
+  color: #f1f5f9;
+}
+
+.movie-pagination-buttons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.movie-pagination-buttons button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+  border: 1px solid #47716e;
+  border-radius: 10px;
+  background: #1c3838;
+  color: #f1f5f9;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.movie-pagination-buttons button:nth-child(3),
+.movie-pagination-buttons button:nth-child(4) {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  color: #102626;
+  font-size: 1.5rem;
+}
+
+.movie-pagination-buttons button:hover:not(:disabled) {
+  background: #32605c;
+  border-color: #5eead4;
+  color: #fff;
+}
+
+.movie-pagination-buttons button:disabled {
+  background: #19302f;
+  border-color: #354c4b;
+  color: #809694;
+  opacity: 1;
+  cursor: default;
+}
+
+.movie-pagination-buttons button:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 3px;
+}

@@ -6,7 +6,11 @@ import Moviecard from '../components/Moviecard/Moviecard'
 
 export default function Movies() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = Number(searchParams.get('page')) || 1
+  const requestedPage = Number(searchParams.get('page'))
+  const page = Number.isInteger(requestedPage) &&
+  requestedPage >= 1 && requestedPage <= 500
+  ? requestedPage
+  : 1
   const sort = searchParams.get('sort') || 'all'
   const [movies, setMovies] = useState([])
   const [totalPages, setTotalPages] = useState(1)
@@ -48,45 +52,87 @@ export default function Movies() {
     return () => controller.abort()
   }, [sort, page])
 
+  function changePage(nextPage) {
+  const targetPage = Math.max(1, Math.min(totalPages, nextPage))
+  const params = new URLSearchParams(searchParams)
+
+  params.set('page', String(targetPage))
+  setSearchParams(params)
+}
+
   return (<section aria-label="Elokuvat">
     <h1>{titles[sort] || 'Elokuvat'}</h1>
     {loading && <p role="status">Ladataan elokuvia…</p>}
     {error && <p role="alert">{error}</p>}
     {!loading && !error && movies.length === 0 && <p>Elokuvia ei löytynyt.</p>}
 
-    <div className="pagination">
+<nav className="movie-pagination" aria-label="Elokuvien sivutus">
+  <p className="movie-pagination-status" aria-live="polite">
+    Sivu <strong>{page}</strong> / {totalPages}
+  </p>
 
-    <span className="page-number">
-      Sivu {page} / {totalPages}
-    </span>
-
+  <div className="movie-pagination-buttons">
     <button
+      type="button"
+      aria-label="Ensimmäinen sivu"
       disabled={loading || page <= 1}
-      onClick={() => {
-        const params = new URLSearchParams(searchParams)
-        params.set('page', String(page - 1))
-        setSearchParams(params)
-      }}
+      onClick={() => changePage(1)}
     >
-      Edellinen sivu
+      «
     </button>
 
     <button
-      disabled={loading || page >= totalPages}
-      onClick={() => {
-        const params = new URLSearchParams(searchParams)
-        params.set('page', String(page + 1))
-        setSearchParams(params)
-      }}
+      type="button"
+      aria-label="Viisi sivua taaksepäin"
+      disabled={loading || page <= 1}
+      onClick={() => changePage(page - 5)}
     >
-      Seuraava sivu
+      −5
     </button>
-      </div>
-      
+
+    <button
+      type="button"
+      aria-label="Edellinen sivu"
+      disabled={loading || page <= 1}
+      onClick={() => changePage(page - 1)}
+    >
+      ‹
+    </button>
+
+    <button
+      type="button"
+      aria-label="Seuraava sivu"
+      disabled={loading || page >= totalPages}
+      onClick={() => changePage(page + 1)}
+    >
+      ›
+    </button>
+
+    <button
+      type="button"
+      aria-label="Viisi sivua eteenpäin"
+      disabled={loading || page >= totalPages}
+      onClick={() => changePage(page + 5)}
+    >
+      +5
+    </button>
+
+    <button
+      type="button"
+      aria-label="Viimeinen sivu"
+      disabled={loading || page >= totalPages}
+      onClick={() => changePage(totalPages)}
+    >
+      »
+    </button>
+  </div>
+</nav>
+
     <div className="movie-grid">
-      {movies.map((movie) => (
+      {movies.map(movie => (
         <Moviecard key={movie.id} movie={movie} />
       ))}
     </div>
-  </section>)
+  </section>
+  )
 }
