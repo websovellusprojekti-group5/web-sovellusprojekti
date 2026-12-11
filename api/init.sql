@@ -10,9 +10,6 @@ created_at timestamp not null default current_timestamp,
 token_version integer NOT NULL DEFAULT 0
 );
 
-ALTER TABLE users
-ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 0;
-
 create table movies (
 id serial primary key,
 tmdb_id int unique not null,
@@ -76,13 +73,29 @@ movie_id int not null references movies(id) on delete cascade,
 primary key (list_id, movie_id)
 );
 
+create table group_threads (
+id serial primary key,
+group_id int not null references groups(id) on delete cascade,
+movie_id int not null references movies(id) on delete cascade,
+created_at timestamp not null default current_timestamp,
+unique (group_id, movie_id),
+unique (group_id, id)
+);
+
 create table group_chat(
 id serial primary key,
 group_id int not null references groups(id) on delete cascade,
 user_id int not null references users(id) on delete cascade,
+thread_id int,
 message text not null,
-sent_time timestamp not null default current_timestamp
+sent_time timestamp not null default current_timestamp,
+constraint group_chat_thread_fk
+    foreign key (group_id, thread_id)
+    references group_threads (group_id, id) on delete cascade
 );
+
+create index group_chat_thread_history_idx
+    on group_chat (group_id, thread_id, id);
 
 create table cinema_info(
 id serial primary key,
