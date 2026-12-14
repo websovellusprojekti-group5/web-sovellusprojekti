@@ -1,0 +1,27 @@
+.group-invite-page {
+    display: grid;
+    place-items: center;
+    min-height: 65vh;
+}
+
+.group-invite-card {
+    width: 100%;
+    max-width: 520px;
+    min-width: 0;
+    padding: clamp(24px, 5vw, 48px);
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    background: var(--app-surface);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.group-invite-card > :last-child {
+    margin-bottom: 0;
+}
+
+.group-invite-description {
+    color: var(--app-muted);
+    white-space: pre-wrap;
+}

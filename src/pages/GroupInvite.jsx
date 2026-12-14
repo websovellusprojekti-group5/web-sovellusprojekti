@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { api } from '../api'
+import './GroupInvite.css'
 
 function InviteContent({ token, user }) {
     const [invite, setInvite] = useState(null)
@@ -66,10 +67,12 @@ function InviteContent({ token, user }) {
     }
 
     return (
-        <section>
+        <>
             <h1>Kutsu ryhmään: {invite.name}</h1>
 
-            <p>{invite.description || 'Ei kuvausta.'}</p>
+            <p className="group-invite-description">
+                {invite.description || 'Ei kuvausta.'}
+            </p>
 
             {!user ? (
                 <p>
@@ -109,7 +112,7 @@ function InviteContent({ token, user }) {
             )}
 
             {error && <p role="alert">{error}</p>}
-        </section>
+        </>
     )
 }
 
@@ -117,15 +120,19 @@ export default function GroupInvite() {
     const { token } = useParams()
     const { user, loading } = useAuth()
 
-    if (loading) {
-        return <p role="status">Tarkistetaan kirjautumista…</p>
-    }
-
     return (
-        <InviteContent
-            key={`${token}:${user?.id ?? 'guest'}`}
-            token={token}
-            user={user}
-        />
+        <section className="group-invite-page">
+            <div className="group-invite-card">
+                {loading ? (
+                    <p role="status">Tarkistetaan kirjautumista…</p>
+                ) : (
+                    <InviteContent
+                        key={`${token}:${user?.id ?? 'guest'}`}
+                        token={token}
+                        user={user}
+                    />
+                )}
+            </div>
+        </section>
     )
 }
