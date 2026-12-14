@@ -19,6 +19,7 @@ import PublicGroups from './pages/PublicGroups'
 import NotFound from './pages/NotFound'
 import Settings from './pages/Settings'
 import SharedList from './pages/SharedList'
+import GroupInvite from './pages/GroupInvite'
 function App() {
 
   return (
@@ -58,6 +59,10 @@ function App() {
             path="/lists/shared/:token"
             element={<SharedList />}
           />
+          <Route
+            path="/group-invites/:token"
+            element={<GroupInvite />}
+          />
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Profile />} />
             <Route path="/groups" element={<Groups />} />
@@ -66,9 +71,9 @@ function App() {
             <Route path="/groups/:id" element={<GroupDetails />} />
             <Route path="/users/:userId/lists" element={<ProfileLists />} />
             <Route path="/users/:userId/reviews" element={<ProfileReviews />} />
-            <Route path="/settings" element={<Settings/>} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />

@@ -36,6 +36,19 @@ description text,
 created_at timestamp not null default current_timestamp
 );
 
+CREATE TABLE group_invites (
+    id serial PRIMARY KEY,
+    group_id integer NOT NULL
+        REFERENCES groups(id) ON DELETE CASCADE,
+    token_hash varchar(64) UNIQUE NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at timestamptz NOT NULL,
+    revoked_at timestamptz
+);
+
+CREATE INDEX group_invites_group_id_idx
+    ON group_invites(group_id);
+
 create unique index groups_name_unique
 on groups (lower(btrim(name)));
 
@@ -119,12 +132,3 @@ movie_time timestamp not null,
 location varchar(50) not null
 );
 
-CREATE TABLE group_recommendations (
-    id serial PRIMARY KEY,
-    group_id integer NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
-    user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    movie_id integer NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
-    comment text NOT NULL DEFAULT '',
-    created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (group_id, user_id, movie_id)
-);
