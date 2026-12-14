@@ -23,6 +23,7 @@ import {
   removeRecommendation
 } from '../controllers/GroupRecommendationController.js'
 import { postGroupList, getLists } from '../controllers/GroupListController.js'
+import { postGroupInvite } from '../controllers/GroupInviteController.js'
 
 const router = express.Router()
 
@@ -51,4 +52,6 @@ router.get('/:id/lists', requireAuth, getLists)
 router.get('/:id/threads', requireAuth, listGroupThreads)
 router.post('/:id/threads', requireAuth, postGroupThread)
 router.delete('/:id/threads/:threadId', requireAuth, removeGroupThread)
+router.post('/:id/invites', requireAuth, postGroupInvite)
+
 export default router

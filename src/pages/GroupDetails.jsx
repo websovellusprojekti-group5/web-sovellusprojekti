@@ -12,6 +12,7 @@ import GroupEditForm from '../components/Groups/GroupEditForm'
 import GroupJoinRequests from '../components/Groups/GroupJoinRequests'
 import GroupMembers from '../components/Groups/GroupMembers'
 import GroupNavigation from '../components/Groups/GroupNavigation'
+import GroupInviteLink from '../components/Groups/GroupInviteLink'
 
 function GroupContent({ id }) {
     const navigate = useNavigate()
@@ -377,6 +378,7 @@ function GroupContent({ id }) {
                                         Peruuta liittymispyyntö
                                     </button>
                                 )}
+
                             </div>
                         )}
 
@@ -410,6 +412,10 @@ function GroupContent({ id }) {
                             busy={busy}
                             onDecision={handleJoinDecision}
                         />
+                    )}
+
+                    {group.can_edit && !group.is_public && (
+                        <GroupInviteLink key={id} groupId={id} />
                     )}
 
                 </div>
