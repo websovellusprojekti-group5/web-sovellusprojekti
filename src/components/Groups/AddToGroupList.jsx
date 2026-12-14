@@ -112,17 +112,8 @@ export default function AddToGroupList({ movieId }) {
 
   if (groups.length === 0 && !error) return null
 
-  function handleRemove(listId, movieId) {
-  if (saving) return
-  setSaving(true)
-  setError('')
 
-  api(`/movies/${movieId}/group-lists/${listId}`, { method: 'DELETE' })
-    .then(() => api(`/groups/${groupId}/lists`))
-    .then(data => setLists(data.lists))
-    .catch(error => setError(error.message))
-    .finally(() => setSaving(false))
-}
+
 
   return (
     <section>
