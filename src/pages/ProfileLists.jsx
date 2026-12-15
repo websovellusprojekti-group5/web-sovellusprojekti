@@ -271,6 +271,7 @@ if (!profile) return <p>Profiilia ei löytynyt.</p>
                             </div>
                             {isOwnProfile &&
                             list.is_public &&
+                            copiedToken !== null &&
                             copiedToken === list.list_token && (
                             <p role="status" className="list-copy-message">
                             Linkki kopioitu!
