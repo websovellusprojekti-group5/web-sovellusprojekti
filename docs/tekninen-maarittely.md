@@ -37,7 +37,7 @@ Tietokantana käytetään PostgreSQL:ää. Tietokanta tallentaa sovelluksen käy
 Sovelluksen käyttöliittymä toteutetaan Reactilla. React kommunikoi Express REST API:n kanssa, joka käsittelee sovelluksen logiikan. Express hakee ja tallentaa tietoja PostgreSQL-tietokantaan sekä hakee elokuvatietoja TMDB API:sta. Sovellus julkaistaan Azure App Service -ympäristössä.
 
 ## Tietokantarakenne
-<img width="661" height="676" alt="movieapp-ER-kaavio" src="https://github.com/user-attachments/assets/f3791d2d-a5b9-4fbe-91d8-6c2c41d536a3" />
+<img width="661" height="676" alt="movieapp-ER-kaavio1" src="https://github.com/user-attachments/assets/a6fc2b25-e7d2-43dc-a952-3707b7895d27" />
 
 Tietokanta koostuu seuraavista tauluista:
 
@@ -49,7 +49,6 @@ Tietokanta koostuu seuraavista tauluista:
 - lists
 - list_movies
 - group_chat
-- cinema_info
 
 ## Toiminnallisuudet
 
