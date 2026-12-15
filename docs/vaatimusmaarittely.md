@@ -1,7 +1,7 @@
 # Vaatimusmäärittely: 
 
-**Versio:** 1.0   
-**Päivämäärä:** 30.10.2026  
+**Versio:** 1.1   
+**Päivämäärä:** 14.12.2026  
 **Laatija:** Ryhmä 5  
 
 ## 1. Tausta ja tavoite
@@ -37,8 +37,8 @@ Jokaisella vaatimuksella on yksilöllinen tunniste. **Must** tarkoittaa ensimmä
 | FR-04 | Sovellus hakee elokuvien perustiedot ja julisteet ulkoisesta rajapinnasta (TMDb). | Must |
 | FR-05 | Käyttäjä voi rekisteröityä ja kirjautua palveluun käyttäjätunnuksella sekä turvallisella/laadukkaalla salasanalla. | Must |
 | FR-06 | Kirjautunut käyttäjä voi tarkastella omaa profiilisivuaan ja omia antamiaan arvosteluja. | Must |
-| FR-07 | Rekisteröityneelle käyttäjälle luodaan julkinen Suosikit-lista, johon kirjautunut käyttäjä voi lisätä elokuvia yhdellä painalluksella. Käyttäjä voi myös luoda ja jakaa muita listoja. | Must |
-| FR-08 | Kirjautunut käyttäjä voi antaa elokuvalle arvostelun (tähtiarvio 1–5 ja/tai kirjallinen mielipide). | Must |
+| FR-07 | Rekisteröityneelle käyttäjälle luodaan julkinen Suosikit-lista, johon kirjautunut käyttäjä voi lisätä elokuvia yhdellä painalluksella. Käyttäjä voi myös luoda ja poistaa omia listojaan sekä lisätä ja poistaa elokuvia omilta listoiltaan ja Suosikit-listalta. Omien listojen linkkijaon voi ottaa käyttöön ja poistaa käytöstä. Jaettua listaa voi katsella ilman kirjautumista, ja jakamisen lopettaminen poistaa aiemman linkin käytöstä. | Must |
+| FR-08 | Kirjautunut käyttäjä voi antaa elokuvalle arvostelun (tähtiarvio 1–5 ja/tai kirjallinen mielipide) sekä muokata ja poistaa omia arvostelujaan. | Must |
 | FR-09 | Kaikki käyttäjät voivat lukea elokuvien julkisia arvosteluja, joissa näkyy arvostelijan nimi ja ajankohta. | Must |
 | FR-10 | Kirjautunut käyttäjä voi perustaa ryhmän. | Must |
 | FR-11 | Ryhmän perustaja/ylläpitäjä voi hyväksyä tai hylätä ryhmään pyrkivien liittymispyynnöt. | Must |
@@ -50,7 +50,12 @@ Jokaisella vaatimuksella on yksilöllinen tunniste. **Must** tarkoittaa ensimmä
 | FR-17 | Käyttäjä näkee elokuvateatterien esitysajat ja -paikat. | Should |
 | FR-18 | Sovellus osaa suositella käyttäjälle samantyyppisiä elokuvia aiemman käyttöhistorian/suositusten perusteella. | Could |
 | FR-19 | Ryhmä voi luoda omia yhteisiä listoja, joita vain ryhmän ylläpitäjä(t) voivat muokata. | Should |
-
+| FR-20 | Ryhmän hyväksytty jäsen voi hakea elokuvan nimellä ja avata sille ryhmäkohtaisen keskustelun. Samalle elokuvalle on ryhmässä enintään yksi keskustelu. Jäsen voi vaihtaa yleisen keskustelun ja elokuvakeskustelujen välillä, joiden viestihistoriat pidetään erillään ja uudet viestit haetaan automaattisesti. Ylläpitäjä voi poistaa elokuvakeskustelun viesteineen. | Could |
+| FR-21 | Käyttäjä voi vaihtaa asetuksissa käyttäjänimensä ja salasanansa. Salasanan vaihtaminen edellyttää nykyistä salasanaa ja mitätöi aiemmat kirjautumisistunnot kaikilla laitteilla. | Could |
+| FR-22 | Käyttäjä voi poistaa oman tilinsä. Tilin mukana poistetaan käyttäjän arvostelut, omat listat ja viestit. Ryhmien omistajuus ja tyhjiksi jäävät ryhmät käsitellään poistamisen yhteydessä. | Could |
+| FR-23 | Käyttäjä voi avata ryhmän jäsenvalikosta toisen jäsenen listat ja arvostelut, jos molemmat ovat saman ryhmän hyväksyttyjä jäseniä. | Could |
+| FR-24 | Elokuvan tietosivulla näytetään samankaltaisia elokuvia TMDb:n tietojen perusteella. | Could |
+| FR-25 | Kirjautumisistuntoa pidennetään käyttäjän toiminnan perusteella. Istunto vanhenee ilman uusintaa 30 minuutissa ja päättyy viimeistään 24 tunnin kuluttua kirjautumisesta. | Could |
 
 ### 4.1 Tarkemmat hyväksymiskriteerit: FR-03 ()
 
@@ -104,3 +109,4 @@ Muutokset kirjataan dokumentin versiohistoriaan ja GitHubin backlogiin. Asiakas 
 |---|---|---|
 | 0.1 | 30.10.2026 | Alustava vaatimusmäärittely |
 | 1.0 | 26.10.2026 | Opetuskäyttöön viimeistelty esimerkki (ei hyväksytty oikealla asiakkaalla) |
+| 1.1 | 14.12.2026 | Päivitetty ominaisuuksien kuvaukset ja Could-prioriteetit. |
