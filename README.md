@@ -53,50 +53,29 @@ Passwords are hashed with Argon2. Authentication uses JWTs stored in an HTTP-onl
 
 ## Screenshots
 
-<<<<<<< Updated upstream
-Add screenshots to `docs/screenshots/`, then uncomment the matching image lines below. Use these filenames or update the paths to match your own images.
-
-=======
->>>>>>> Stashed changes
 ### Home page
 
 The home page highlights the week's trending movies.
 
-<<<<<<< Updated upstream
-<!-- ![Home page showing trending movies](docs/screenshots/home.png) -->
-=======
 ![Home page showing trending movies](docs/screenshots/Etusivu.png)
->>>>>>> Stashed changes
 
 ### Movie details and reviews
 
 The movie details page brings together movie information, reviews, list actions, and related movies.
 
-<<<<<<< Updated upstream
-<!-- ![Movie details with reviews and related movies](docs/screenshots/movie-details.png) -->
-=======
 ![Movie details with reviews and related movies](docs/screenshots/Moviedetails.png)
->>>>>>> Stashed changes
 
 ### Personal profile and lists
 
 Users can access their reviews, favorites, and custom movie lists through their profile.
 
-<<<<<<< Updated upstream
-<!-- ![Personal movie lists](docs/screenshots/profile-lists.png) -->
-=======
 ![Personal profile and movie lists](docs/screenshots/Profile.png)
->>>>>>> Stashed changes
 
 ### Group page
 
 Groups provide a shared space for recommendations, lists, reviews, and discussions.
 
-<<<<<<< Updated upstream
-<!-- ![Group page with movie discussions](docs/screenshots/group.png) -->
-=======
 ![Group page with movie discussions](docs/screenshots/Group.png)
->>>>>>> Stashed changes
 
 ## Technologies
 
@@ -206,5 +185,3 @@ docker-compose.yml
 ## Team
 
 Developed by Group 5 for the Web Application Project course.
-
-<!-- Optional: add team members, their contributions, and a live demo link here. -->
