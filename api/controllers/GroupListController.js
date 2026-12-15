@@ -1,4 +1,4 @@
-import { createGroupList, getGroupLists } from '../models/GroupList.js'
+import { createGroupList, getGroupLists, deleteGroupList } from '../models/GroupList.js'
 import { getOneGroup } from '../models/Group.js'
 
 export async function postGroupList(req, res, next) {
@@ -62,6 +62,31 @@ export async function getLists(req, res, next) {
 
     const lists = await getGroupLists(groupId)
     res.json({ lists })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function removeGroupList(req, res, next) {
+  const groupId = Number(req.params.id)
+  const listId = Number(req.params.listId)
+
+  if (![groupId, listId].every(id =>
+    Number.isInteger(id) && id > 0 && id <= 2147483647
+  )) {
+    return res.status(400).json({ message: 'Virheellinen tunniste.' })
+  }
+
+  try {
+    const deleted = await deleteGroupList(groupId, listId, req.user.id)
+
+    if (!deleted) {
+      return res.status(404).json({
+        message: 'Listaa ei löydy tai sinulla ei ole poisto-oikeutta.'
+      })
+    }
+
+    res.status(204).end()
   } catch (error) {
     next(error)
   }

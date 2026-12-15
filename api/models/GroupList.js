@@ -105,3 +105,23 @@ export async function removeMovieFromGroupList(userId, listId, tmdbId) {
 
     return result.rowCount > 0
 }
+
+export async function deleteGroupList(groupId, listId, userId) {
+  const result = await pool.query(
+    `DELETE FROM lists l
+     WHERE l.group_id = $1
+       AND l.id = $2
+       AND EXISTS (
+         SELECT 1
+         FROM group_members gm
+         WHERE gm.group_id = l.group_id
+           AND gm.user_id = $3
+           AND gm.role = 'owner'
+           AND gm.request_status = 'accepted'
+       )
+     RETURNING l.id`,
+    [groupId, listId, userId]
+  )
+
+  return result.rowCount > 0
+}

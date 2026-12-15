@@ -65,9 +65,40 @@ export default function GroupLists({ groupId, canEdit }) {
             .finally(() => setSaving(false))
     }
 
+    function handleDeleteList() {
+        if (saving || !window.confirm('Poistetaanko valittu lista?')) return
+
+        setSaving(true)
+        setError('')
+        setMessage('')
+
+        api(`/groups/${groupId}/lists/${selectedList}`, { method: 'DELETE' })
+            .then(() => {
+                setLists(current => current.filter(
+                    list => String(list.id) !== selectedList
+                ))
+                setSelectedList('')
+            })
+            .catch(error => setError(error.message))
+            .finally(() => setSaving(false))
+    }
+
     return (
         <section>
-            <h2>Ryhmän listat</h2>
+            <div className="list-header">
+                <h2>Ryhmän listat</h2>
+
+                {canEdit && selectedList && selectedList !== 'new' && (
+                    <button
+                        type="button"
+                        className="list-delete-button"
+                        disabled={saving}
+                        onClick={handleDeleteList}
+                    >
+                        Poista lista
+                    </button>
+                )}
+            </div>
 
             {lists !== null && (
                 <>
@@ -90,6 +121,7 @@ export default function GroupLists({ groupId, canEdit }) {
                         ))}
                         {canEdit && <option value="new">+ Luo uusi lista</option>}
                     </select>
+
                 </>
             )}
 

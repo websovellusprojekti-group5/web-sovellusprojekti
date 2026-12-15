@@ -11,6 +11,7 @@ import reviewRouter from './routes/reviewRouter.js'
 import groupRouter from './routes/groupRouter.js'
 import userRouter from './routes/userRouter.js'
 import listRouter from './routes/listRouter.js'
+import groupInviteRouter from './routes/groupInviteRouter.js'
 import cookieParser from 'cookie-parser'
 import { checkOrigin } from './middleware/checkOrigin.js'
 
@@ -31,6 +32,7 @@ app.use('/api/movies', reviewRouter)
 app.use('/api/groups', groupRouter)
 app.use('/api/users',userRouter)
 app.use('/api/lists', listRouter)
+app.use('/api/group-invites', groupInviteRouter)
 
 // Health check endpoint for database connectivity
 app.get('/api/health', async (req, res) => {

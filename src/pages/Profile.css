@@ -526,3 +526,10 @@
     margin-right: 16px;
   }
 }
+
+.list-copy-message {
+    margin: 8px 0 0;
+    color: #5eead4;
+    font-size: 0.9rem;
+    text-align: right;
+}
